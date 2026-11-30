@@ -54,10 +54,7 @@ export default css`
     outline-color: var(--wa-color-focus);
   }
 
-  /* Hidden real input — off-screen but focusable.
-     Chromium mishandles typing over a full selection (drops the inserted character) when a
-     text input has zero layout size, so this stays 1px wide instead of 0.
-     It spans the segment height so validation popups anchor below the segments. */
+  /* Hidden but focusable. Chromium needs a nonzero width, and validation popups anchor to its height. */
   .hidden-input {
     position: absolute;
     inset-block: var(--focus-ring-bleed);
