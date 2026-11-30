@@ -9,17 +9,23 @@ This experimental control lets users enter time spans for alarms, timers, and ot
 Hours range from 00 to 99, minutes and seconds from 00 to 59, and milliseconds from 000 to 999.
 An unset input displays zeros but is empty for form validation. Click a segment or use the left and right arrow keys
 to move between segments. Typing a full segment advances to the next one; up and down arrows step and wrap its value.
-The value is committed when a segment is completed or the edit is finished. Invalid values supplied programmatically
-fail validation.
+Hidden segments are skipped; completing the last visible segment commits the value and releases focus. The value is
+also committed when an edit is finished. Invalid values supplied programmatically fail validation.
 
 Add `show-days` to display a days segment and use the `D:HH:mm:ss.SSS` format. A day is exactly 24 hours; in this mode
 hours range from 00 to 23, and stepping past either boundary carries or borrows a day. Days can be entered as a
-non-negative integer up to 375299968947541. Use a separator or move focus to finish entering days.
+non-negative integer up to 375299968947541. Entering zero days advances immediately; use a separator or move focus to
+finish other day values. Typing 24 to 99 hours carries the excess into days.
 
 Enabling `show-days` converts an existing hours-only value to days and hours. Hiding the days segment preserves a
 nonzero day count in the value, even though the count is no longer visible. While the hidden day count is nonzero,
 hours still range from 00 to 23, and stepping across a boundary changes the hidden day count. For example, stepping up
 from `2:23:00:00.000` produces `3:00:00:00.000`. Once the day count is zero, hours range from 00 to 99 again.
+
+The read-only `dayFriendlyValue` property formats the committed value as a string such as `2d 03h 04m 05.006s`.
+The read-only `valueAsMilliseconds` property converts it to a number of milliseconds. For an empty or invalid value,
+they return `null` and `NaN`, respectively. Conversion throws `RangeError` when the result exceeds
+`Number.MAX_SAFE_INTEGER`. A zero duration converts to `0`.
 
 ```html {.example}
 <wa-duration-input
@@ -105,7 +111,9 @@ maximum, produce a validation error.
 Set `days-divider`, `hours-divider`, `minutes-divider`, and `seconds-divider` to change the text following each
 segment. `microseconds-divider` adds a suffix after milliseconds; its name matches `input-duration`. Empty strings
 hide divider text. Dividers are displayed as text and do not change the submitted value. Between visible segments,
-the divider associated with the left segment is used, even when intermediate segments are hidden.
+the divider associated with the left segment is used, even when intermediate segments are hidden. By default,
+showing days uses `d `, `h `, and `m ` labels, `.` before milliseconds, and an `s` suffix. Without days, the default
+separators are `:`, `:`, and `.`, with no suffix. Explicit dividers override these defaults.
 
 ```html {.example}
 <wa-duration-input

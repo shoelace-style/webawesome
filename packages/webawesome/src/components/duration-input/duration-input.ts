@@ -45,8 +45,8 @@ function formatDuration(parts: string[], showDays: boolean): string {
 
 function normalizeHours(parts: string[]) {
   const hours = Number(parts[1]);
-  if (Number(parts[0]) === 0 && hours >= 24) {
-    parts[0] = String(Math.floor(hours / 24));
+  if (hours >= 24) {
+    parts[0] = String(Number(parts[0]) + Math.floor(hours / 24));
     parts[1] = String(hours % 24).padStart(2, '0');
   }
 }
@@ -164,8 +164,16 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
         if (name === 'Days' && Number(combined) > maxDays) {
           return { value: buffer, buffer, advance: false };
         }
-        const next = Number(combined) > this.fieldMax(name) ? digit : combined;
-        const complete = name !== 'Days' && next.length === field.width;
+        const max = name === 'Hours' && this.showDays ? 99 : this.fieldMax(name);
+        const next = Number(combined) > max ? digit : combined;
+        if (
+          name === 'Hours' &&
+          this.showDays &&
+          Number(this.currentParts()[0]) + Math.floor(Number(next) / 24) > maxDays
+        ) {
+          return { value: buffer, buffer, advance: false };
+        }
+        const complete = name === 'Days' ? next === '0' : next.length === field.width;
         return { value: next, buffer: complete ? '' : next, advance: complete };
       },
       step: (_group, name, delta) => {
@@ -214,6 +222,26 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
     if (!parts) return value;
     if (this.showDays) normalizeHours(parts);
     return formatDuration(parts, this.showDays);
+  }
+
+  /** The committed duration in exact milliseconds, or NaN if empty or invalid. */
+  get valueAsMilliseconds(): number {
+    const parts = parseDuration(this.value);
+    if (!parts) return NaN;
+    const [days, hours, minutes, seconds, milliseconds] = parts.map(Number);
+    const total = (((days * 24 + hours) * 60 + minutes) * 60 + seconds) * 1000 + milliseconds;
+    if (!Number.isSafeInteger(total)) {
+      throw new RangeError('Duration exceeds the safe integer range in milliseconds.');
+    }
+    return total;
+  }
+
+  /** The committed duration with day, hour, minute, and second labels, or null if empty or invalid. */
+  get dayFriendlyValue(): string | null {
+    const parts = parseDuration(this.value);
+    if (!parts) return null;
+    normalizeHours(parts);
+    return `${Number(parts[0])}d ${parts[1]}h ${parts[2]}m ${parts[3]}.${parts[4]}s`;
   }
 
   @state()
@@ -356,7 +384,12 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
 
   private handleInput(event: Event, name: string) {
     const input = event.currentTarget as HTMLInputElement;
-    if (!/^\d*$/.test(input.value) || Number(input.value) > this.fieldMax(name)) {
+    const max = name === 'Hours' && this.showDays ? 99 : this.fieldMax(name);
+    const exceedsDays =
+      name === 'Hours' &&
+      this.showDays &&
+      Number(this.currentParts()[0]) + Math.floor(Number(input.value) / 24) > maxDays;
+    if (!/^\d*$/.test(input.value) || Number(input.value) > max || exceedsDays) {
       input.value = input.dataset.previous ?? '';
       event.stopPropagation();
       return;
@@ -366,6 +399,26 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
     const parts = this.currentParts();
     parts[fields.findIndex(field => field.name === name)] = input.value;
     this.draft = parts;
+    const complete =
+      name === 'Days' ? input.value === '0' : input.value.length === fields.find(field => field.name === name)!.width;
+    if (complete && !(event instanceof InputEvent && event.isComposing)) {
+      const value = input.value;
+      queueMicrotask(() => {
+        if (this.draft && this.shadowRoot?.activeElement === input && input.value === value) {
+          this.commit();
+          this.advanceOrBlur(input);
+        }
+      });
+    }
+  }
+
+  private advanceOrBlur(input: HTMLInputElement) {
+    const visibleFields = this.visibleFields;
+    if (visibleFields[visibleFields.length - 1]?.name === input.dataset.segment) {
+      input.blur();
+    } else {
+      this.segmentsController.moveFocus(input, 1);
+    }
   }
 
   private handleChange(event: Event) {
@@ -397,7 +450,18 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
       this.segmentsController.clearBuffers();
       this.commit();
     } else if (!event.altKey && !event.ctrlKey && !event.metaKey) {
-      this.segmentsController.handleKeyDownEvent(event);
+      const handled = this.segmentsController.handleKeyDownEvent(event);
+      const input = event.currentTarget as HTMLInputElement;
+      if (
+        handled &&
+        /^[0-9]$/.test(event.key) &&
+        !this.readonly &&
+        !this.disabled &&
+        this.shadowRoot?.activeElement === input &&
+        !this.segmentsController.getBuffer(group, input.dataset.segment!)
+      ) {
+        this.advanceOrBlur(input);
+      }
     }
     submitOnEnter(event, this);
   }
@@ -483,10 +547,11 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
     const activeVisible = visibleFields.some(field => field.name === active?.field);
     const dividers = [
       this.daysDivider ?? 'd ',
-      this.hoursDivider ?? ':',
-      this.minutesDivider ?? ':',
+      this.hoursDivider ?? (this.showDays ? 'h ' : ':'),
+      this.minutesDivider ?? (this.showDays ? 'm ' : ':'),
       this.secondsDivider ?? '.',
     ];
+    const millisecondsSuffix = this.microsecondsDivider ?? (this.showDays ? 's' : '');
 
     return html`
       <label
@@ -537,8 +602,8 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
               `;
             },
           )}
-          ${!this.withoutMilliseconds && this.microsecondsDivider
-            ? html`<span class="divider" aria-hidden="true">${this.microsecondsDivider}</span>`
+          ${!this.withoutMilliseconds && millisecondsSuffix
+            ? html`<span class="divider" aria-hidden="true">${millisecondsSuffix}</span>`
             : ''}
         </div>
         ${this.withClear && !this.disabled && !this.readonly && (this.value || this.draft)

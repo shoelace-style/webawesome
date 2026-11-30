@@ -54,6 +54,34 @@ describe('<wa-duration-input>', () => {
         expect(el.validity.badInput).to.be.true;
       });
 
+      it('exposes committed formatted and millisecond values with explicit empty and overflow behavior', async () => {
+        const el = await fixture<WaDurationInput>(html`<wa-duration-input></wa-duration-input>`);
+        expect(el.valueAsMilliseconds).to.be.NaN;
+        expect(el.dayFriendlyValue).to.be.null;
+        el.value = '00:00:00.000';
+        expect(el.valueAsMilliseconds).to.equal(0);
+        expect(el.dayFriendlyValue).to.equal('0d 00h 00m 00.000s');
+        el.value = '99:02:03.004';
+        expect(el.valueAsMilliseconds).to.equal(356523004);
+        expect(el.dayFriendlyValue).to.equal('4d 03h 02m 03.004s');
+        el.value = '1:02:03:04.005';
+        expect(el.valueAsMilliseconds).to.equal(93784005);
+        expect(el.dayFriendlyValue).to.equal('1d 02h 03m 04.005s');
+        el.value = 'invalid';
+        expect(el.valueAsMilliseconds).to.be.NaN;
+        expect(el.dayFriendlyValue).to.be.null;
+        el.value = '104249991:08:59:00.991';
+        expect(el.valueAsMilliseconds).to.equal(Number.MAX_SAFE_INTEGER);
+        el.value = '104249991:08:59:00.992';
+        expect(() => el.valueAsMilliseconds).to.throw(RangeError);
+        el.value = '01:02:03.004';
+        await el.updateComplete;
+        el.shadowRoot!.querySelector<HTMLInputElement>('#minutes')!.focus();
+        await sendKeys({ type: '7' });
+        expect(el.valueAsMilliseconds).to.equal(3723004);
+        expect(el.dayFriendlyValue).to.equal('0d 01h 02m 03.004s');
+      });
+
       it('validates inclusive duration limits across hours and days', async () => {
         const form = await fixture<HTMLFormElement>(html`
           <form>
@@ -143,6 +171,24 @@ describe('<wa-duration-input>', () => {
           '<b>',
         ]);
         expect(new FormData(form).get('duration')).to.equal('2:03:04:05.006');
+      });
+
+      it('uses day labels only while days are shown and preserves explicit divider overrides', async () => {
+        const el = await fixture<WaDurationInput>(html`
+          <wa-duration-input value="01:02:03.004" hours-divider=" hours "></wa-duration-input>
+        `);
+        const dividers = () => [...el.shadowRoot!.querySelectorAll('.divider')].map(divider => divider.textContent);
+        expect(dividers()).to.deep.equal([' hours ', ':', '.']);
+        el.showDays = true;
+        await el.updateComplete;
+        expect(dividers()).to.deep.equal(['d ', ' hours ', 'm ', '.', 's']);
+        el.microsecondsDivider = '';
+        el.showDays = false;
+        await el.updateComplete;
+        expect(dividers()).to.deep.equal([' hours ', ':', '.']);
+        el.showDays = true;
+        await el.updateComplete;
+        expect(dividers()).to.deep.equal(['d ', ' hours ', 'm ', '.']);
       });
 
       it('keeps the left unit’s divider between visible segments and preserves hidden values', async () => {
@@ -273,6 +319,50 @@ describe('<wa-duration-input>', () => {
         el.blur();
         expect(el.value).to.equal('0:00:00:00.000');
         expect(el.checkValidity()).to.be.true;
+      });
+
+      it('advances after a zero day and carries typed hours into existing days', async () => {
+        const el = await fixture<WaDurationInput>(html`
+          <wa-duration-input show-days value="2:03:04:05.006"></wa-duration-input>
+        `);
+        const day = el.shadowRoot!.querySelector<HTMLInputElement>('#days')!;
+        const hour = el.shadowRoot!.querySelector<HTMLInputElement>('#hours')!;
+        day.focus();
+        await sendKeys({ type: '0' });
+        expect(el.value).to.equal('0:03:04:05.006');
+        expect(el.shadowRoot!.activeElement).to.equal(hour);
+        await sendKeys({ type: '99' });
+        expect(el.value).to.equal('4:03:04:05.006');
+        expect(el.shadowRoot!.activeElement).to.equal(el.shadowRoot!.querySelector('#minutes'));
+        el.value = '2:03:04:05.006';
+        await el.updateComplete;
+        hour.focus();
+        await sendKeys({ type: '24' });
+        expect(el.value).to.equal('3:00:04:05.006');
+        el.value = '375299968947541:03:00:00.000';
+        await el.updateComplete;
+        hour.focus();
+        await sendKeys({ type: '24' });
+        hour.blur();
+        expect(el.value).to.equal('375299968947541:02:00:00.000');
+        expect(el.checkValidity()).to.be.true;
+      });
+
+      it('carries a completed native input edit and advances focus', async () => {
+        const el = await fixture<WaDurationInput>(html`
+          <wa-duration-input show-days value="2:03:04:05.006"></wa-duration-input>
+        `);
+        const hour = el.shadowRoot!.querySelector<HTMLInputElement>('#hours')!;
+        const events: string[] = [];
+        el.addEventListener('input', () => events.push('input'));
+        el.addEventListener('change', () => events.push('change'));
+        hour.focus();
+        hour.value = '24';
+        hour.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        await Promise.resolve();
+        expect(el.value).to.equal('3:00:04:05.006');
+        expect(el.shadowRoot!.activeElement).to.equal(el.shadowRoot!.querySelector('#minutes'));
+        expect(events).to.deep.equal(['input', 'change']);
       });
 
       it('converts hours when days are enabled and preserves days when hidden', async () => {
@@ -494,6 +584,27 @@ describe('<wa-duration-input>', () => {
         expect(onChange).to.have.been.calledTwice;
         await sendKeys({ press: 'ArrowUp' });
         expect(el.value).to.equal('12:00:03.004');
+      });
+
+      it('skips hidden fields and blurs after the last visible field is complete', async () => {
+        const el = await fixture<WaDurationInput>(html`
+          <wa-duration-input no-minutes no-microseconds value="01:02:03.004"></wa-duration-input>
+        `);
+        const hour = el.shadowRoot!.querySelector<HTMLInputElement>('#hours')!;
+        const second = el.shadowRoot!.querySelector<HTMLInputElement>('#seconds')!;
+        hour.focus();
+        await sendKeys({ type: '12' });
+        expect(el.shadowRoot!.activeElement).to.equal(second);
+        await sendKeys({ type: '07' });
+        expect(el.shadowRoot!.activeElement).to.be.null;
+        expect(el.value).to.equal('12:02:07.004');
+        el.showDays = true;
+        el.withoutHours = true;
+        el.withoutSeconds = true;
+        await el.updateComplete;
+        el.focus();
+        await sendKeys({ type: '0' });
+        expect(el.shadowRoot!.activeElement).to.be.null;
       });
 
       it('navigates and flushes partial input without changing the value for readonly controls', async () => {
