@@ -104,6 +104,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 - Fixed a bug in `<wa-toast-item>` that let a toast close while hovered or focused [pr:3063]
 - Fixed a bug in `<wa-input>` where clicking the field's padding placed the caret at the wrong position [issue:2956] [pr:2971]
   - Moved the inline padding from the `base` part to the `input` part, so custom padding set on `base` should move to `input`
+- Fixed a bug in `<wa-slider>` that submitted a stale value with its form after a reset or after `min` or `max` clamped the value [pr:3105]
 - Fixed a test file shipping as `dist/utilities/defined.test.js`, which caused unresolved import warnings in bundlers that include the `utilities` directory [pr:3106]
 
 :::

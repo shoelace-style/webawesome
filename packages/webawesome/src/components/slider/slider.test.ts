@@ -281,6 +281,34 @@ describe('<wa-slider>', () => {
 
           expect(input.value).to.equal(0);
         });
+
+        it('should submit the default value after a reset', async () => {
+          const form = await fixture<HTMLFormElement>(html`<form><wa-slider name="a" value="4"></wa-slider></form>`);
+          const slider = form.querySelector('wa-slider')!;
+
+          slider.value = 8;
+          await slider.updateComplete;
+          form.reset();
+          await slider.updateComplete;
+
+          expect(slider.value).to.equal(4);
+          expect(new FormData(form).get('a')).to.equal('4');
+        });
+
+        it('should submit the clamped value when min or max changes', async () => {
+          const form = await fixture<HTMLFormElement>(html`<form><wa-slider name="a" value="5"></wa-slider></form>`);
+          const slider = form.querySelector('wa-slider')!;
+
+          slider.max = 4;
+          await slider.updateComplete;
+          expect(new FormData(form).get('a')).to.equal('4');
+
+          slider.max = 10;
+          slider.min = 6;
+          await slider.updateComplete;
+          expect(slider.value).to.equal(6);
+          expect(new FormData(form).get('a')).to.equal('6');
+        });
       });
 
       describe('regression tests', () => {
