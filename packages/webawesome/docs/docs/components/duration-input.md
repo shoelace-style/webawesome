@@ -11,6 +11,7 @@ An unset input displays zeros but is empty for form validation. Click a segment 
 to move between segments. Typing a full segment advances to the next one; up and down arrows step and wrap its value.
 Hidden segments are skipped; completing the last visible segment commits the value and releases focus. The value is
 also committed when an edit is finished. Invalid values supplied programmatically fail validation.
+When milliseconds are hidden, entering a single digit from 6 to 9 in seconds completes the segment and releases focus.
 
 Add `show-days` to display a days segment and use the `D:HH:mm:ss.SSS` format. A day is exactly 24 hours; in this mode
 hours range from 00 to 23, and stepping past either boundary carries or borrows a day. Days can be entered as a

@@ -607,6 +607,43 @@ describe('<wa-duration-input>', () => {
         expect(el.shadowRoot!.activeElement).to.be.null;
       });
 
+      it('completes a single 6–9 in the last visible seconds segment', async () => {
+        const el = await fixture<WaDurationInput>(html`
+          <wa-duration-input no-microseconds value="01:02:03.004"></wa-duration-input>
+        `);
+        const second = el.shadowRoot!.querySelector<HTMLInputElement>('#seconds')!;
+        for (const digit of ['6', '7', '8', '9']) {
+          second.focus();
+          await sendKeys({ type: digit });
+          expect(el.value).to.equal(`01:02:0${digit}.004`);
+          expect(el.shadowRoot!.activeElement).to.be.null;
+        }
+        second.focus();
+        await sendKeys({ type: '5' });
+        expect(el.shadowRoot!.activeElement).to.equal(second);
+        await sendKeys({ type: '9' });
+        expect(el.value).to.equal('01:02:59.004');
+        expect(el.shadowRoot!.activeElement).to.be.null;
+        el.withoutMilliseconds = false;
+        await el.updateComplete;
+        second.focus();
+        await sendKeys({ type: '7' });
+        expect(el.shadowRoot!.activeElement).to.equal(second);
+      });
+
+      it('completes a single native-input seconds edit when milliseconds are hidden', async () => {
+        const el = await fixture<WaDurationInput>(html`
+          <wa-duration-input no-microseconds value="01:02:03.004"></wa-duration-input>
+        `);
+        const second = el.shadowRoot!.querySelector<HTMLInputElement>('#seconds')!;
+        second.focus();
+        second.value = '7';
+        second.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        await Promise.resolve();
+        expect(el.value).to.equal('01:02:07.004');
+        expect(el.shadowRoot!.activeElement).to.be.null;
+      });
+
       it('navigates and flushes partial input without changing the value for readonly controls', async () => {
         const el = await fixture<WaDurationInput>(html`
           <wa-duration-input label="Duration" value="01:02:03.004"></wa-duration-input>

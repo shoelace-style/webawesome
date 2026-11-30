@@ -159,7 +159,6 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
     isDisabled: () => this.disabled,
     rules: {
       typeDigit: (_group, name, buffer, digit) => {
-        const field = fields.find(item => item.name === name)!;
         const combined = buffer + digit;
         if (name === 'Days' && Number(combined) > maxDays) {
           return { value: buffer, buffer, advance: false };
@@ -173,7 +172,7 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
         ) {
           return { value: buffer, buffer, advance: false };
         }
-        const complete = name === 'Days' ? next === '0' : next.length === field.width;
+        const complete = this.isCompleteSegment(name, next);
         return { value: next, buffer: complete ? '' : next, advance: complete };
       },
       step: (_group, name, delta) => {
@@ -370,6 +369,12 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
     return fields.find(field => field.name === name)!.max;
   }
 
+  private isCompleteSegment(name: string, value: string) {
+    if (name === 'Days') return value === '0';
+    if (name === 'Seconds' && this.withoutMilliseconds && /^[6-9]$/.test(value)) return true;
+    return value.length === fields.find(field => field.name === name)!.width;
+  }
+
   private currentParts() {
     if (this.draft) return [...this.draft];
     return parseDuration(this.value) ?? ['0', '00', '00', '00', '000'];
@@ -399,9 +404,7 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
     const parts = this.currentParts();
     parts[fields.findIndex(field => field.name === name)] = input.value;
     this.draft = parts;
-    const complete =
-      name === 'Days' ? input.value === '0' : input.value.length === fields.find(field => field.name === name)!.width;
-    if (complete && !(event instanceof InputEvent && event.isComposing)) {
+    if (this.isCompleteSegment(name, input.value) && !(event instanceof InputEvent && event.isComposing)) {
       const value = input.value;
       queueMicrotask(() => {
         if (this.draft && this.shadowRoot?.activeElement === input && input.value === value) {
