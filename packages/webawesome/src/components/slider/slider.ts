@@ -132,11 +132,11 @@ export default class WaSlider extends WebAwesomeFormAssociatedElement {
   get value(): number {
     if (this.valueHasChanged) {
       const val = this._value ?? this.minValue ?? 0;
-      return clamp(val, this.min, this.max);
+      return clamp(val, this.min, this.maxOnStep);
     }
 
     const val = this._value ?? this.defaultValue;
-    return clamp(val, this.min, this.max);
+    return clamp(val, this.min, this.maxOnStep);
   }
 
   @state()
@@ -388,14 +388,17 @@ export default class WaSlider extends WebAwesomeFormAssociatedElement {
         changedProperties.has('minValue') ||
         changedProperties.has('maxValue') ||
         changedProperties.has('min') ||
-        changedProperties.has('max')
+        changedProperties.has('max') ||
+        changedProperties.has('step')
       ) {
-        this.minValue = clamp(this.minValue, this.min, this.maxValue);
-        this.maxValue = clamp(this.maxValue, this.minValue, this.max);
+        const max = this.maxOnStep;
+        this.minValue = clamp(this.minValue, this.min, Math.min(this.maxValue, max));
+        this.maxValue = clamp(this.maxValue, this.minValue, max);
       }
     } else if (
       changedProperties.has('min') ||
       changedProperties.has('max') ||
+      changedProperties.has('step') ||
       changedProperties.has('valueHasChanged')
     ) {
       // The value getter clamps and falls back to the default after a reset, so sync the form value
@@ -454,15 +457,28 @@ export default class WaSlider extends WebAwesomeFormAssociatedElement {
     // Ensure we're working with numbers (in case the user passes strings to the respective properties)
     const step = Number(this.step);
     const min = Number(this.min);
-    const max = Number(this.max);
 
     // Like a native range input, the step grid is anchored at min, not zero
     value = Math.round((value - min) / step) * step + min;
-    value = clamp(value, min, max);
+    return this.roundToStepPrecision(clamp(value, min, this.maxOnStep));
+  }
 
-    // Values are min + n * step, so keep enough decimals for both
+  /** Trims floating-point error to the decimals of min and step, since values are min + n * step. */
+  private roundToStepPrecision(value: number) {
     const decimals = (n: number) => (String(n).split('.')[1] || '').replace(/0+$/g, '').length;
-    return parseFloat(value.toFixed(Math.max(decimals(step), decimals(min))));
+    return parseFloat(value.toFixed(Math.max(decimals(Number(this.step)), decimals(Number(this.min)))));
+  }
+
+  /** The highest value on the step grid that doesn't exceed `max`, like a native range input. */
+  private get maxOnStep() {
+    const step = Number(this.step);
+    const min = Number(this.min);
+    const max = Number(this.max);
+    if (!(step > 0) || !(max > min)) return max;
+
+    // The tolerance keeps an on-grid max from losing its last step to rounding error (0.3 / 0.1 is 2.9999999999999996)
+    const steps = Math.floor((max - min) / step + 1e-9);
+    return Math.min(max, this.roundToStepPrecision(min + steps * step));
   }
 
   /** Given a value, returns its percentage within a range of min/max. */
@@ -572,7 +588,7 @@ export default class WaSlider extends WebAwesomeFormAssociatedElement {
       // Maximum value
       case 'End':
         event.preventDefault();
-        newValue = this.isRange && this.activeThumb === 'max' ? this.max : this.isRange ? this.maxValue : this.max;
+        newValue = this.isRange && this.activeThumb === 'min' ? this.maxValue : this.maxOnStep;
         break;
 
       // Move up 10%
