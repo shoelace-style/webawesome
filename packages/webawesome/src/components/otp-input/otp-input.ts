@@ -68,10 +68,6 @@ export default class WaOtpInput extends WebAwesomeFormAssociatedElement {
 
   @query('.segments') private segmentsContainer: HTMLElement;
 
-  get validationTarget() {
-    return this.segmentsContainer;
-  }
-
   @state() private _focused = false;
   // Which segment the cursor is on. -1 when unfocused.
   @state() private _activeIndex = -1;
