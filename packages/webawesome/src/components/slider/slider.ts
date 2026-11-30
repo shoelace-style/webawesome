@@ -11,7 +11,7 @@ import { HasSlotController } from '../../internal/slot.js';
 import { submitOnEnter } from '../../internal/submit-on-enter.js';
 import { SliderValidator } from '../../internal/validators/slider-validator.js';
 import { watch } from '../../internal/watch.js';
-import { WebAwesomeFormAssociatedElement } from '../../internal/webawesome-form-associated-element.js';
+import { WebAwesomeFormAssociatedElement, type Validator } from '../../internal/webawesome-form-associated-element.js';
 import formControlStyles from '../../styles/component/form-control.styles.js';
 import sizeStyles from '../../styles/component/size.styles.js';
 import { LocalizeController } from '../../utilities/localize.js';
@@ -75,7 +75,7 @@ export default class WaSlider extends WebAwesomeFormAssociatedElement {
   static observeSlots = true;
   static css = [sizeStyles, formControlStyles, styles];
 
-  static get validators() {
+  static get validators(): Validator[] {
     return isServer ? [] : [...super.validators, SliderValidator()];
   }
 
