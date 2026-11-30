@@ -61,6 +61,7 @@ export default css`
   .hidden-input {
     position: absolute;
     inset-block: var(--focus-ring-bleed);
+    /* No height needed. inset-block sets it. */
     width: 1px;
     opacity: 0;
     overflow: hidden;
