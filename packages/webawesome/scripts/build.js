@@ -300,13 +300,13 @@ export async function build(options = {}) {
         // Individual components
         ...(await globby(posix.join(rootDir, 'src/components/**/!(*.(style|test)).ts'))),
         // Translations
-        ...(await globby(posix.join(rootDir, 'src/translations/**/*.ts'))),
+        ...(await globby(posix.join(rootDir, 'src/translations/**/!(*.test).ts'))),
         // Utilities
-        ...(await globby(posix.join(rootDir, 'src/utilities/**/*.ts'))),
+        ...(await globby(posix.join(rootDir, 'src/utilities/**/!(*.test).ts'))),
         // Events
-        ...(await globby(posix.join(rootDir, 'src/events/**/*.ts'))),
+        ...(await globby(posix.join(rootDir, 'src/events/**/!(*.test).ts'))),
         // TODO: Should `src/internal` be included?
-        ...(await globby(posix.join(rootDir, 'src/ssr/**/*.ts'))),
+        ...(await globby(posix.join(rootDir, 'src/ssr/**/!(*.test).ts'))),
         // React wrappers
         ...(await globby(posix.join(rootDir, 'src/react/**/*.ts'))),
       ],
