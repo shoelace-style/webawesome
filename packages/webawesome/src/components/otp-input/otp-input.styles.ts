@@ -56,11 +56,12 @@ export default css`
 
   /* Hidden real input — off-screen but focusable.
      Chromium mishandles typing over a full selection (drops the inserted character) when a
-     text input has zero layout size, so this stays a non-zero 1x1px box instead of 0x0. */
+     text input has zero layout size, so this stays 1px wide instead of 0.
+     It spans the segment height so validation popups anchor below the segments. */
   .hidden-input {
     position: absolute;
+    inset-block: var(--focus-ring-bleed);
     width: 1px;
-    height: 1px;
     opacity: 0;
     overflow: hidden;
     pointer-events: none;

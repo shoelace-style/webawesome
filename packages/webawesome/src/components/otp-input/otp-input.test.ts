@@ -358,6 +358,30 @@ describe('<wa-otp-input>', () => {
           await el.updateComplete;
           expect(el.checkValidity()).to.equal(true);
         });
+
+        it('should focus the hidden input when reportValidity() is called', async () => {
+          const form = await fixture<HTMLFormElement>(html`
+            <form><button type="button">Before</button><wa-otp-input required></wa-otp-input></form>
+          `);
+          const el = form.querySelector<WaOtpInput>('wa-otp-input')!;
+          form.querySelector('button')!.focus();
+
+          expect(el.reportValidity()).to.equal(false);
+          await waitUntil(() => document.activeElement === el);
+          expect(el.shadowRoot!.activeElement).to.equal(el.input);
+        });
+
+        it('should focus the hidden input when the form reports validity', async () => {
+          const form = await fixture<HTMLFormElement>(html`
+            <form><button type="button">Before</button><wa-otp-input required></wa-otp-input></form>
+          `);
+          const el = form.querySelector<WaOtpInput>('wa-otp-input')!;
+          form.querySelector('button')!.focus();
+
+          expect(form.reportValidity()).to.equal(false);
+          await waitUntil(() => document.activeElement === el);
+          expect(el.shadowRoot!.activeElement).to.equal(el.input);
+        });
       });
 
       describe('methods', () => {
