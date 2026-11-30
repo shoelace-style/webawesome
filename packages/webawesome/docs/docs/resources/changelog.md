@@ -69,6 +69,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 - Fixed an issue with `<wa-number-ticker>` where it would not work with SSR that calls `connectedCallback` [pr:3040]
 - Fixed a bug in `<wa-select>` where a text caret appeared at the start of the input when the select received focus [issue:2979] [pr:3078]
 - Fixed a bug in `<wa-otp-input>` where a `value` set as a property before the first render was discarded [issue:3092] [pr:3094]
+- Fixed a TypeScript error in the `<wa-slider>` type declarations when `strictFunctionTypes` is enabled and `skipLibCheck` is off [pr:3104]
 - Fixed a bug in `<wa-radio-group>` where arrow keys and [[Space]] were taken from buttons, links, and fields placed inside the group [issue:2892] [pr:2893]
 - Fixed a bug in `<wa-select>` that let an option be selected while the listbox closed after the control was disabled [pr:2960]
 - Fixed an issue with `TouchEvent` in Firefox / Safari for `<wa-video>`

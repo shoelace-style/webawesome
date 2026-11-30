@@ -12,7 +12,7 @@ import { HasSlotController } from '../../internal/slot.js';
 import { submitOnEnter } from '../../internal/submit-on-enter.js';
 import { TagInputValidator } from '../../internal/validators/tag-input-validator.js';
 import { watch } from '../../internal/watch.js';
-import { WebAwesomeFormAssociatedElement } from '../../internal/webawesome-form-associated-element.js';
+import { WebAwesomeFormAssociatedElement, type Validator } from '../../internal/webawesome-form-associated-element.js';
 import formControlStyles from '../../styles/component/form-control.styles.js';
 import sizeStyles from '../../styles/component/size.styles.js';
 import visuallyHidden from '../../styles/component/visually-hidden.styles.js';
@@ -67,7 +67,7 @@ import styles from './tag-input.styles.js';
 export default class WaTagInput extends WebAwesomeFormAssociatedElement {
   static css = [sizeStyles, formControlStyles, visuallyHidden, styles];
 
-  static get validators() {
+  static get validators(): Validator[] {
     return isServer ? [] : [...super.validators, TagInputValidator()];
   }
 
