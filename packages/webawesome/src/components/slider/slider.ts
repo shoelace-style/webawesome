@@ -393,6 +393,13 @@ export default class WaSlider extends WebAwesomeFormAssociatedElement {
         this.minValue = clamp(this.minValue, this.min, this.maxValue);
         this.maxValue = clamp(this.maxValue, this.minValue, this.max);
       }
+    } else if (
+      changedProperties.has('min') ||
+      changedProperties.has('max') ||
+      changedProperties.has('valueHasChanged')
+    ) {
+      // The value getter clamps and falls back to the default after a reset, so sync the form value
+      this.updateFormValue(this.value);
     }
 
     super.willUpdate(changedProperties);
