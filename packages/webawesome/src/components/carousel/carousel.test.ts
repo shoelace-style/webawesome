@@ -579,14 +579,13 @@ describe('<wa-carousel>', () => {
             `);
 
             const previousButton: HTMLElement = el.shadowRoot!.querySelector('.navigation-button-previous')!;
+            const lastSlide = el.querySelectorAll('wa-carousel-item:not([data-clone])')[2];
             await el.updateComplete;
 
             await clickOnElement(previousButton);
 
-            // wait first scroll to clone
-            await oneEvent(el.scrollContainer, 'scrollend');
-            // wait scroll to actual item
-            await oneEvent(el.scrollContainer, 'scrollend');
+            // Wait for the scroll past the clone to land on the actual item. Counting scrollend events is racy.
+            await waitUntil(() => lastSlide.classList.contains('--in-view'));
 
             await intersectionObserverCallbacks();
 
