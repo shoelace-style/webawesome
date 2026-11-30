@@ -1,0 +1,50 @@
+{% set colorSchemeTriggerId = "color-scheme-trigger-" + ("" | uniqueId(8)) %}
+<wa-dropdown class="color-scheme-selector">
+  <wa-button slot="trigger" id="{{ colorSchemeTriggerId }}" appearance="plain" pill>
+    <wa-icon name="sun-bright" class="only-light" label="Color Scheme"></wa-icon>
+    <wa-icon name="moon-stars" class="only-dark" label="Color Scheme"></wa-icon>
+  </wa-button>
+  <wa-dropdown-item value="light">
+    <wa-icon slot="icon" name="sun-bright"></wa-icon>
+    Light
+  </wa-dropdown-item>
+  <wa-dropdown-item value="dark">
+    <wa-icon slot="icon" name="moon-stars"></wa-icon>
+    Dark
+  </wa-dropdown-item>
+  <wa-divider></wa-divider>
+  <wa-dropdown-item value="auto">
+    <wa-icon  slot="icon" name="sun-bright" class="only-light"></wa-icon>
+    <wa-icon slot="icon" name="moon-stars" class="only-dark"></wa-icon>
+    System
+  </wa-dropdown-item>
+  <wa-divider></wa-divider>
+  <wa-dropdown-item value="/docs/customizing#light-and-dark-mode">
+    <wa-icon slot="icon" name="book-open"></wa-icon>
+    Docs
+  </wa-dropdown-item>
+</wa-dropdown>
+<wa-tooltip for="{{ colorSchemeTriggerId }}" class="color-scheme-tooltip">
+  Color Scheme: <span class="tooltip-value">System</span>
+  <kbd>\</kbd>
+</wa-tooltip>
+
+<script>
+  // Handle dropdown selection and trigger input event for color-scheme.js
+  document.querySelectorAll('wa-dropdown.color-scheme-selector').forEach(el => {
+    el.addEventListener('wa-select', (event) => {
+      const selectedValue = event.detail.item.value;
+
+      // Navigate if the value is a URL
+      if (selectedValue.startsWith('/')) {
+        window.location.href = selectedValue;
+        return;
+      }
+
+      // Trigger input event for color-scheme.js
+      el.value = selectedValue;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
+</script>
+

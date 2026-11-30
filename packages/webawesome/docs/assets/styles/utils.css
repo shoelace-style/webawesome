@@ -1,0 +1,1394 @@
+/* Monorepo Styles
+* These styles include elements that are shared across this repo as well as others included in the Web Awesome monorepo
+ */
+
+@layer wa-utils {
+  :root {
+    /* max-width for fixed width app-based pages
+     * We round() these to avoid obscure component rendering bugs caused by widths with fractional pixels */
+    --content-width-l: round(up, 83rem, 1px);
+    --content-width-m: round(up, 70rem, 1px);
+    --content-width-s: round(up, 50rem, 1px);
+    --content-width-xs: round(up, 31.5rem, 1px);
+    --content-width-full: 100%;
+    --content-flow-spacing: 8ch;
+    --content-padding-inline: var(--wa-space-2xl);
+
+    /* Outer cap for the wa-page body cluster (menu + main + aside).
+     * Chrome rows stay viewport-wide; their inner content caps to this
+     * value via .content-container. */
+    --page-max-inline-size: 90rem;
+
+    --line-length-xs: 30ch;
+    --line-length-s: 45ch;
+    --line-length-m: 66ch;
+    --line-length-l: 77ch;
+    --line-length-xl: 90ch;
+    --line-length-none: none;
+
+    --wa-brand-orange: #f46a45;
+    --wa-brand-grey: #30323b;
+
+    --brand-web-awesome-orange: var(--wa-brand-orange);
+    --brand-font-awesome-blue: #418fde;
+    --brand-build-awesome-green: #00a776;
+
+    /* Product nav/drawer fill-quiet (light); .wa-dark overrides for dark */
+    --nav-products-fill-quiet-web: color-mix(in oklab, var(--brand-web-awesome-orange), white 85%);
+    --nav-products-fill-quiet-font: color-mix(in oklab, var(--brand-font-awesome-blue), white 85%);
+    --nav-products-fill-quiet-build: color-mix(in oklab, var(--brand-build-awesome-green), white 85%);
+  }
+
+  .wa-dark {
+    --nav-products-fill-quiet-web: color-mix(in oklab, var(--brand-web-awesome-orange), black 65%);
+    --nav-products-fill-quiet-font: color-mix(in oklab, var(--brand-font-awesome-blue), black 65%);
+    --nav-products-fill-quiet-build: color-mix(in oklab, var(--brand-build-awesome-green), black 65%);
+  }
+
+  /* #region layout utilities */
+
+  /* DO NOT redefine this base class anywhere else (no shadow rules in
+   * site.css / app.css). Scoped overrides like `.page-footer .content-container`
+   * are fine. Per-instance width via --max-inline-size. Default caps at the
+   * page envelope (--page-max-inline-size) so main, footer, and chrome bands
+   * all align; narrower reading-width content opts down via --max-inline-size. */
+  .content-container {
+    margin-inline: auto;
+    max-inline-size: var(--max-inline-size, var(--page-max-inline-size));
+    padding-inline: var(--content-padding-inline);
+  }
+
+  /* Pages opt out via hasFramedMain: false (omits the class). */
+  wa-page > main.content-container {
+    padding-block: var(--wa-space-4xl);
+  }
+
+  /* Neutralize wa-page's slotted-main padding on unframed pages. */
+  wa-page > main:not(.content-container) {
+    padding: 0;
+  }
+
+  /* Body cluster cap on docs/app layouts. Chrome rows stay viewport-wide.
+   * inline-size: 100% gives wa-page's grid a definite size so --main-width:
+   * 1fr can fill the remaining track. */
+  :is(.layout-page, .layout-page-outline, .layout-docs, .layout-component, .layout-pattern) wa-page::part(body) {
+    inline-size: 100%;
+    max-inline-size: var(--page-max-inline-size);
+    margin-inline: auto;
+  }
+
+  /* Match chrome's inline padding so sidebar/aside content aligns with logo/nav. */
+  wa-page > [slot='navigation'],
+  wa-page > [slot='aside'] {
+    padding-inline: var(--content-padding-inline);
+  }
+
+  /* Tighten the shared inline-padding token in wa-page's mobile view so chrome
+   * bands, main, and footer content all breathe in the same direction on small
+   * viewports. Cascades to every .content-container inside wa-page. */
+  wa-page[view='mobile'] {
+    --content-padding-inline: var(--wa-space-l);
+  }
+
+  /* Footer base. Surface treatment lives per-surface (docs.css, site.css).
+   * Font-size goes on .page-footer-content (not here) to stay out of any
+   * nested .content-container's ch-based max-width. */
+  .page-footer {
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    color: var(--wa-color-text-quiet);
+    line-height: var(--wa-line-height-condensed);
+  }
+
+  .page-footer a:hover,
+  .page-footer a:focus-visible {
+    color: var(--wa-color-text-normal);
+  }
+
+  /* Match the legal-row .appearance-plain links (text-normal at rest,
+   * underline on hover). */
+  .page-footer .page-footer-cookie-button {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--wa-color-text-normal);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  .page-footer .page-footer-socials {
+    margin-inline: calc(var(--wa-space-xs) * -1);
+  }
+
+  .page-footer .page-footer-socials a {
+    color: var(--wa-color-text-quiet);
+    padding-inline: var(--wa-space-xs);
+  }
+
+  .page-footer wa-icon[name='dot'] {
+    opacity: 0.3;
+  }
+
+  /* #endregion */
+
+  /* #region Text utilities */
+  .text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* line-length */
+  .line-length {
+    max-inline-size: var(--line-length, none);
+  }
+
+  .line-length-xs {
+    --line-length: var(--line-length-xs);
+  }
+  .line-length-s {
+    --line-length: var(--line-length-s);
+  }
+  .line-length-m {
+    --line-length: var(--line-length-m);
+  }
+  .line-length-l {
+    --line-length: var(--line-length-l);
+  }
+  .line-length-xl {
+    --line-length: var(--line-length-xl);
+  }
+  .line-length-none {
+    --line-length: none;
+  }
+  /* #endregion */
+
+  /* #region custom brands */
+  .brand-build-awesome {
+    /* custom brand colors for Build Awesome */
+    --wa-color-brand-05: #001909;
+    --wa-color-brand-10: #002512;
+    --wa-color-brand-20: #003e23;
+    --wa-color-brand-30: #005332;
+    --wa-color-brand-40: #006542;
+    --wa-color-brand-50: #198560;
+    --wa-color-brand-60: #43a57d;
+    --wa-color-brand-70: #5fbf96;
+    --wa-color-brand-80: #79d9af;
+    --wa-color-brand-90: #99f9cd;
+    --wa-color-brand-95: #a6ffda;
+    --wa-color-brand: var(--wa-color-brand-60);
+    --wa-color-brand-on: var(--wa-color-brand-10);
+    --wa-color-brand-fill-quiet: var(--wa-color-brand-95);
+    --wa-color-brand-fill-normal: var(--wa-color-brand-90);
+    --wa-color-brand-fill-loud: var(--wa-color-brand-50);
+    --wa-color-brand-border-quiet: var(--wa-color-brand-90);
+    --wa-color-brand-border-normal: var(--wa-color-brand-80);
+    --wa-color-brand-border-loud: var(--wa-color-brand-60);
+    --wa-color-brand-on-quiet: var(--wa-color-brand-40);
+    --wa-color-brand-on-normal: var(--wa-color-brand-30);
+    --wa-color-brand-on-loud: white;
+  }
+
+  .wa-dark .brand-build-awesome {
+    --wa-color-brand-fill-quiet: var(--wa-color-brand-10);
+    --wa-color-brand-fill-normal: var(--wa-color-brand-20);
+    --wa-color-brand-fill-loud: var(--wa-color-brand-50);
+    --wa-color-brand-border-quiet: var(--wa-color-brand-20);
+    --wa-color-brand-border-normal: var(--wa-color-brand-30);
+    --wa-color-brand-border-loud: var(--wa-color-brand-40);
+    --wa-color-brand-on-quiet: var(--wa-color-brand-60);
+    --wa-color-brand-on-normal: var(--wa-color-brand-70);
+    --wa-color-brand-on-loud: white;
+  }
+  /* #endregion */
+
+  /* #region shared UI */
+  .logo-web-awesome {
+    color: var(--wa-brand-orange);
+  }
+  .logo-font-awesome {
+    color: var(--brand-font-awesome-blue);
+  }
+  .logo-build-awesome {
+    color: var(--brand-build-awesome-green);
+  }
+
+  .logo-svg.awesome-logo {
+    --logo-text-fill: var(--wa-color-text-normal);
+  }
+
+  /* banner */
+  wa-page > [slot='banner'] {
+    /* match nav-products background color */
+    background-color: var(--nav-products-bg, var(--wa-color-surface-lowered));
+    /* inline padding handled by .content-container on inner .banner */
+    padding-block: var(--wa-space-l);
+    padding-inline: 0;
+    transition: background-color var(--wa-transition-slow) var(--wa-transition-easing);
+
+    .banner {
+      inline-size: 100%;
+    }
+  }
+
+  /* banner for Build Awesome Kickstarter */
+  .banner-ba-kickstarter {
+    /* make the callout-based banner full width */
+    inline-size: 100%;
+
+    wa-callout {
+      background-color: var(--wa-color-brand-80);
+      color: var(--wa-color-neutral-fill-loud);
+
+      .wa-dark & {
+        background-color: var(--wa-color-brand-30);
+      }
+    }
+
+    .banner-icon {
+      font-size: var(--wa-font-size-2xl);
+      margin-inline-end: var(--wa-space-m);
+
+      /* easter egg */
+      --fa-animation-duration: 4s;
+      --fa-float-height: 4px;
+      --fa-float-tilt: 2deg;
+      --fa-float-drift: 1px;
+    }
+  }
+
+  /*  products nav */
+  .page-nav-products {
+    background-color: var(--nav-products-bg, var(--wa-color-surface-lowered));
+    /* inline padding handled by .content-container on inner .nav-products-full */
+    padding-block-start: var(--wa-space-xs);
+    padding-inline: 0;
+    inline-size: 100%;
+  }
+
+  /* looks jarring to have the transition with SSR. save it for cloaked pages with CSR. */
+  .wa-cloak .page-nav-products {
+    transition: background-color var(--wa-transition-slow) var(--wa-transition-easing);
+  }
+
+  .nav-products {
+    wa-button[appearance='plain']:not([disabled]):not([loading]):hover::part(button) {
+      background-color: var(--wa-color-fill-normal, var(--wa-color-neutral-fill-normal));
+    }
+
+    .product {
+      border-radius: var(--wa-border-radius-s) var(--wa-border-radius-s) 0 0;
+      line-height: 1;
+
+      &.product-active {
+        background-color: var(--wa-color-surface-default);
+        /* nudge the non-first/second products to account for extra inline-start padding */
+        margin-inline-start: var(--nudge-inline-start, calc(var(--wa-form-control-padding-inline) * -1));
+      }
+    }
+  }
+
+  wa-page:has(.page-nav-products, .nav-products-drawer) {
+    &:has(.product-web-awesome:hover) {
+      --nav-products-bg: var(--nav-products-fill-quiet-web);
+    }
+    &:has(.product-font-awesome:hover) {
+      --nav-products-bg: var(--nav-products-fill-quiet-font);
+    }
+    &:has(.product-build-awesome:hover) {
+      --nav-products-bg: var(--nav-products-fill-quiet-build);
+    }
+    &:has(.product-podcast-awesome:hover, .product-blog-awesome:hover) {
+      --nav-products-bg: var(--wa-color-neutral-fill-quiet);
+    }
+  }
+
+  /* full sized */
+  .nav-products-full {
+    .product {
+      padding-block: var(--wa-space-m);
+      padding-inline: var(--wa-space-xl);
+
+      /* nudge the non-first/second products to account for extra inline-start padding */
+      &:nth-child(n + 3) {
+        margin-inline-start: calc(-1 * var(--wa-space-xl));
+      }
+    }
+
+    .logo-icon {
+      font-size: 1.5rem; /* ~ 24px to match .logo-svg height */
+    }
+
+    .logo-svg {
+      inline-size: auto;
+      block-size: var(--awesome-logo-height, 1.5rem);
+    }
+  }
+
+  /* drawer-based */
+  .nav-products-drawer {
+    .product {
+      /* match dimensions of drawer's close-button */
+      padding-inline: var(--wa-form-control-padding-inline);
+      block-size: var(--wa-form-control-height);
+
+      &.product-active {
+        --nudge-inline-start: calc(var(--wa-form-control-padding-inline) * -1.5);
+      }
+
+      /* nudge the non-first/second products to account for extra inline-start padding */
+      &:nth-child(n + 4) {
+        margin-inline-start: calc(-1 * var(--wa-form-control-padding-inline));
+      }
+    }
+  }
+
+  /* breadcrumbs */
+  .page-breadcrumbs {
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    /* translucent tint so the pill recedes on any surface */
+    background-color: color-mix(in oklab, var(--wa-color-text-normal) 4.5%, transparent);
+    border-radius: var(--wa-border-radius-pill);
+    font-size: var(--wa-font-size-s);
+    padding: var(--wa-space-xs) var(--wa-space-m);
+    margin-block-end: var(--wa-content-spacing);
+
+    /* fade past the component's text-quiet + optical-align nudge */
+    wa-icon[slot='separator'] {
+      color: color-mix(in oklab, var(--wa-color-text-quiet), transparent 50%);
+      translate: 0 0.075em;
+    }
+  }
+
+  /* header */
+  wa-page > [slot='header'] {
+    /* reset default page component-based header styles */
+    padding: 0;
+    gap: 0;
+    container-type: inline-size;
+    container-name: header;
+
+    /* Narrow (≤ 85ch): compact header with logo */
+    @container header (inline-size <= 85ch) {
+      .page-nav-products {
+        display: none;
+      }
+    }
+  }
+
+  /* subheader */
+  /* site nav (header band and mobile drawer): match sidebar “current” emphasis */
+  .subheader-links wa-button.current::part(label) {
+    font-weight: var(--wa-font-weight-bold);
+    color: var(--wa-color-text-normal);
+  }
+
+  wa-page > [slot='subheader'] {
+    background-color: var(--wa-color-surface-default);
+    border-block-end: var(--wa-border-style) var(--wa-panel-border-width) var(--wa-color-surface-border);
+    padding-block: var(--wa-space-xs);
+    padding-inline: 0;
+    container-type: inline-size;
+    container-name: subheader;
+
+    /* icon-based logo */
+    wa-icon.logo-web-awesome {
+      font-size: var(--wa-font-size-xl);
+    }
+
+    /* Narrow (≤ 85ch): compact header with logo */
+    @container subheader (inline-size <= 85ch) {
+      .subheader-links {
+        display: none;
+      }
+
+      .subheader-logo-simple {
+        display: block;
+      }
+    }
+
+    /* > 85ch: hide compact logo */
+    @container subheader (inline-size > 85ch) {
+      .subheader-logo-simple {
+        display: none;
+      }
+
+      .subheader-toggle-nav {
+        margin-inline-start: var(--wa-space-s); /* visually align with product nav's .product-active */
+      }
+    }
+  }
+
+  /* Nav toggle: show when sidebar is hidden (wa-page mobile view), hide when sidebar is shown */
+  wa-page[view='mobile'] > [slot='header'] .subheader-toggle-nav {
+    display: block;
+  }
+
+  wa-page[view='desktop'] > [slot='header'] .subheader-toggle-nav {
+    display: none;
+  }
+
+  wa-page::part(drawer) {
+    --size: auto;
+  }
+
+  /* set mobile-specific drawer size to ~80% of viewport width */
+  wa-page[view='mobile'] {
+    &::part(drawer) {
+      --size: var(
+        --mobile-drawer-inline-size,
+        min(100vw - var(--wa-space-xl), calc(20 * var(--wa-space-scale) * 1rem))
+      );
+    }
+  }
+
+  /* drawer-based products nav */
+  wa-page::part(drawer__header) {
+    background-color: var(--drawer-header-bg, var(--wa-color-surface-lowered));
+    padding-block-start: 0;
+    transition: background-color var(--wa-transition-slow) var(--wa-transition-easing);
+  }
+
+  wa-page:has(.nav-products-drawer .product-web-awesome:hover) {
+    --drawer-header-bg: var(--nav-products-fill-quiet-web);
+  }
+  wa-page:has(.nav-products-drawer .product-font-awesome:hover) {
+    --drawer-header-bg: var(--nav-products-fill-quiet-font);
+  }
+  wa-page:has(.nav-products-drawer .product-build-awesome:hover) {
+    --drawer-header-bg: var(--nav-products-fill-quiet-build);
+  }
+
+  wa-page::part(drawer__header-actions) {
+    align-self: center;
+  }
+
+  wa-page > [slot='navigation-header'] {
+    background-color: transparent;
+    padding: 0;
+
+    .brand-logo svg {
+      block-size: 1.25rem;
+    }
+
+    wa-dropdown {
+      font-weight: var(--wa-font-weight-normal);
+    }
+
+    wa-select::part(listbox) {
+      font-weight: var(--wa-font-weight-normal);
+    }
+  }
+
+  wa-page[view='mobile'] :is([slot='navigation-header'], [slot='navigation']) {
+    padding: 0;
+  }
+
+  wa-page::part(drawer__dialog),
+  wa-page::part(menu) {
+    overflow: clip;
+  }
+
+  /* Hide the empty forwarded footer that steals the drawer's bottom space (band-aid; see wa-page footer fix). */
+  wa-page[view='mobile']::part(drawer__footer) {
+    display: none;
+  }
+
+  /* pro badge */
+  wa-badge.pro {
+    color: var(--wa-color-brand-on-loud);
+    background-color: var(--wa-brand-orange);
+
+    + wa-tooltip {
+      font-size: var(--wa-font-size-xs);
+      --max-width: unset;
+    }
+  }
+
+  /*
+   * Pro badges embedded in running text (markdown prose, tables, etc.).
+   * Pull up from `vertical-align: middle` so the pill sits with cap height.
+   */
+  :is(p, li, td, th, figcaption, dd, blockquote) wa-badge.pro {
+    vertical-align: 0.5em;
+    margin-inline: 0.1em;
+  }
+
+  /* pro callout */
+  wa-callout.pro {
+    margin-block: calc(var(--wa-content-spacing) * 2);
+    padding: var(--wa-space-l);
+    background-color: color-mix(in oklab, var(--wa-brand-orange) 12%, var(--wa-color-surface-default));
+    border-color: color-mix(in oklab, var(--wa-brand-orange) 30%, var(--wa-color-surface-default));
+    color: var(--wa-color-text-normal);
+
+    /* Re-declare --wa-color-text-link so its var() substitution resolves in the orange-scoped
+       context (callouts carry .wa-brand-orange). The theme sets it at :root where brand is still
+       blue, so inheritance alone keeps links blue. */
+    --wa-color-text-link: var(--wa-color-brand-40);
+
+    &::part(icon) {
+      align-items: flex-start;
+      color: var(--wa-brand-orange);
+    }
+
+    wa-icon[slot='icon'] {
+      font-size: var(--wa-font-size-xl);
+    }
+
+    strong a,
+    [class*='wa-caption'] a {
+      color: inherit;
+    }
+
+    wa-details {
+      --spacing: 0;
+    }
+
+    wa-details::part(icon) {
+      display: none;
+    }
+
+    wa-details::part(content) {
+      padding-block-start: var(--wa-space-l);
+    }
+
+    wa-details [slot='summary'] u {
+      --underline-color: var(--wa-color-brand);
+    }
+  }
+
+  .wa-dark wa-callout.pro {
+    --wa-color-text-link: var(--wa-color-brand-70);
+  }
+
+  /* Keep the "new in Core" callout's version link in the neutral scheme, not brand blue. */
+  wa-callout.new {
+    --wa-color-text-link: var(--wa-color-text-normal);
+  }
+
+  /* free badge */
+  wa-badge.free {
+    + wa-tooltip {
+      font-size: var(--wa-font-size-xs);
+      --max-width: unset;
+    }
+  }
+
+  /* planned badge */
+  wa-badge.planned {
+    background-color: var(--wa-color-neutral-fill-quiet);
+    color: var(--wa-color-neutral-on-quiet);
+
+    + wa-tooltip {
+      font-size: var(--wa-font-size-xs);
+      --max-width: unset;
+    }
+  }
+
+  /* Subtler treatment for filled neutral badges (since, category, etc.) */
+  wa-badge[variant='neutral'][appearance='filled'] {
+    background-color: var(--wa-color-surface-lowered);
+  }
+
+  /* Tooltips that include a <kbd> shortcut: keep copy + key on one baseline-centered row */
+  wa-tooltip:has(kbd)::part(body) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--wa-space-2xs) var(--wa-space-xs);
+    align-items: center;
+  }
+
+  wa-tooltip kbd {
+    font-size: var(--wa-font-size-2xs);
+    line-height: var(--wa-form-control-value-line-height);
+    padding-inline: var(--wa-space-2xs);
+  }
+
+  .is-mac .non-mac,
+  html:not(.is-mac) .mac-only {
+    display: none;
+  }
+
+  /*
+   * UI reference in prose — kbd-like look for app controls (Settings, menu items, etc.)
+   * Usage: <wa-tag class="tag-ui tag-inline" appearance="filled-outlined"><wa-icon>...</wa-icon> Label</wa-tag>
+   */
+  wa-tag.tag-ui {
+    background-color: color-mix(in oklab, var(--wa-color-surface-default), transparent 50%);
+    border-radius: var(--wa-border-radius-l);
+    border-color: var(--wa-color-neutral-border-quiet);
+    box-shadow: var(--wa-shadow-s);
+    --wa-color-shadow: teal;
+    color: inherit;
+    padding: var(--wa-space-2xs) var(--wa-space-xs);
+    margin-inline: var(--wa-space-3xs);
+    gap: var(--wa-space-2xs);
+  }
+
+  wa-tag.tag-ui::part(content) {
+    font-weight: var(--wa-font-weight-bold);
+  }
+
+  /* The three colours are custom properties so a variant on another surface swaps those and keeps the shape. */
+  .kbd-modern,
+  wa-tooltip kbd {
+    --kbd-fill: color-mix(in oklab, var(--wa-color-surface-default), transparent 50%);
+    --kbd-border-color: var(--wa-color-neutral-border-quiet);
+    --kbd-shadow: var(--wa-shadow-s);
+
+    padding: var(--wa-space-2xs) var(--wa-space-xs);
+    line-height: 1;
+    background-color: var(--kbd-fill);
+    border: var(--wa-panel-border-style) var(--wa-panel-border-width) var(--kbd-border-color);
+    border-radius: var(--wa-border-radius-s);
+    box-shadow: var(--kbd-shadow);
+  }
+
+  /* The tooltip's fill is the page's inverse, so the surface-based colours above would read as a bright block on it. */
+  wa-tooltip kbd {
+    --kbd-fill: color-mix(in oklab, currentColor 7%, transparent);
+    --kbd-border-color: color-mix(in oklab, currentColor 10%, transparent);
+    --kbd-shadow: 0 1px 0 rgb(0 0 0 / 20%);
+
+    position: relative;
+    top: -0.1em;
+    display: inline-block;
+    padding: 0.15em 0.4em;
+    margin-block: -0.15em;
+    font-family: var(--wa-font-family-body);
+    font-size: 0.8em;
+    line-height: 1.2;
+    color: inherit;
+    vertical-align: middle;
+    border-width: var(--wa-border-width-s);
+  }
+
+  /* step icons for ordered instructions */
+  .step-icon {
+    --primary-color: var(--wa-color-neutral-20);
+    --secondary-color: var(--wa-color-neutral-80);
+    --secondary-opacity: 1;
+    font-size: 2em;
+
+    .wa-dark & {
+      --primary-color: var(--wa-color-neutral-90);
+      --secondary-color: var(--wa-color-neutral-30);
+    }
+  }
+
+  /* dialogs */
+  wa-dialog.app-dialog [slot='footer'] {
+    border-block-start: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+    flex-grow: 1; /* make footer contents span entire width of dialog */
+    padding-block-start: var(--wa-space-l);
+  }
+
+  /* Build Awesome Kickstarter dialog */
+  .wrapper-ba-kickstarter-dialog {
+    container-type: inline-size;
+    container-name: ba-kickstarter-dialog;
+  }
+
+  @container ba-kickstarter-dialog (min-inline-size: 48rem) {
+    #dialog-site.dialog-ba-kickstarter {
+      --width: 41rem;
+    }
+  }
+
+  .dialog-ba-kickstarter .ba-kickstarter-video {
+    position: relative;
+    margin-inline: calc(var(--spacing) * -1);
+    margin-block-start: calc(var(--spacing) * -1);
+    margin-block-end: var(--spacing);
+  }
+
+  /* Static fallback placeholder behind video */
+  .dialog-ba-kickstarter .ba-kickstarter-video-poster {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .dialog-ba-kickstarter .ba-kickstarter-video-poster img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .dialog-ba-kickstarter .ba-kickstarter-video-embed {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* anchor headings  */
+  .anchor-heading a {
+    opacity: 0;
+    visibility: hidden;
+    color: inherit;
+    text-decoration: none;
+    transition: opacity var(--wa-transition-normal) var(--wa-transition-easing);
+  }
+
+  .anchor-heading a wa-icon {
+    font-size: 0.7em;
+    line-height: 1;
+    vertical-align: 0.05em;
+  }
+
+  @media (hover: hover) {
+    .anchor-heading:hover a {
+      opacity: 0.5;
+      visibility: visible;
+      padding: var(--wa-space-3xs);
+    }
+
+    .anchor-heading a:hover {
+      opacity: 1;
+    }
+  }
+
+  @media print {
+    /* show URLs for printed links */
+    a:not(.anchor-heading)[href]::after {
+      content: ' (' attr(href) ')';
+    }
+  }
+
+  /* patterns file explorer */
+  wa-zoomable-frame:has(+ .file-explorer) {
+    min-block-size: 400px;
+    margin-block-end: var(--wa-content-spacing);
+    border: var(--wa-border-style) var(--wa-panel-border-width) var(--wa-color-neutral-border-quiet);
+    border-radius: var(--wa-border-radius-l);
+
+    &::part(controls) {
+      border-radius: var(--wa-border-radius-m);
+    }
+  }
+
+  .file-explorer {
+    display: grid;
+    grid-template-columns: 30ch 1fr;
+    block-size: 60vh;
+    max-inline-size: 100%;
+    border: var(--wa-border-style) var(--wa-panel-border-width) var(--wa-color-neutral-border-quiet);
+    border-radius: var(--wa-border-radius-l);
+    overflow: hidden;
+    position: relative;
+
+    wa-tree {
+      position: sticky;
+      inset-block-start: 0;
+      overflow-y: auto;
+      block-size: 100%;
+      padding-block: var(--wa-space-m);
+      background-color: var(--wa-color-surface-lowered);
+      border-inline-end: var(--wa-border-style) var(--wa-panel-border-width) var(--wa-color-neutral-border-quiet);
+      border-start-start-radius: inherit;
+      border-end-start-radius: inherit;
+
+      wa-tree-item {
+        &::part(label) {
+          font-size: var(--wa-font-size-s);
+        }
+
+        &:state(selected)::part(item) {
+          background-color: var(--wa-color-neutral-fill-normal);
+        }
+      }
+    }
+
+    .code-canvas {
+      overflow-x: auto;
+
+      &,
+      .file-code,
+      .code-example,
+      .code-example-source,
+      pre,
+      code.example {
+        block-size: 100%;
+      }
+    }
+  }
+
+  /* docs navigation: sidebar, outline (desktop aside + mobile expandable), drawer nav chrome */
+  #sidebar,
+  #outline,
+  #outline-expandable {
+    h2 {
+      font-size: var(--wa-font-size-s);
+      margin: 0;
+    }
+
+    h2:not(:first-child) {
+      margin-block-start: var(--wa-space-xs);
+    }
+
+    /* visually align icon with child list's border-start without shifting the heading's end edge */
+    h2:has(wa-icon) {
+      margin-inline-start: calc(var(--wa-space-xs) * -1);
+    }
+
+    /* mirror the icon's start-ward offset so a rolled-up section badge nudges
+     * end-ward by the same amount */
+    h2.wa-split > wa-badge {
+      position: relative;
+      inset-inline-end: calc(var(--wa-space-xs) * -1);
+    }
+
+    ul {
+      border-inline-start: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+      font-size: var(--wa-font-size-s);
+      line-height: var(--wa-line-height-condensed);
+      padding-inline-start: var(--wa-space-m);
+      margin: 0;
+    }
+
+    ul ul {
+      margin-block-start: var(--wa-space-m);
+    }
+
+    ul:empty {
+      display: none;
+    }
+
+    li {
+      list-style: none;
+      margin: 0;
+
+      + li {
+        margin-block-start: var(--wa-space-m);
+      }
+    }
+
+    li a {
+      color: var(--wa-color-text-normal);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    li wa-badge::part(badge) {
+      font-size: var(--wa-font-size-2xs);
+      font-weight: var(--wa-font-weight-bold);
+    }
+
+    li wa-icon {
+      color: var(--wa-color-text-quiet);
+    }
+
+    .current {
+      font-weight: var(--wa-font-weight-bold);
+      text-decoration-style: solid;
+    }
+  }
+
+  #sidebar ul:has(.current) {
+    border-inline-start-color: var(--wa-color-brand-border-quiet);
+  }
+
+  #outline-standard h2 {
+    margin-block-end: var(--wa-space-m);
+  }
+
+  #sidebar {
+    h2 a {
+      --wa-color-text-link: var(--wa-color-text-normal);
+    }
+
+    wa-button.delete {
+      margin-inline-start: var(--wa-space-xs);
+
+      &:hover wa-icon {
+        color: var(--wa-color-danger-on-quiet);
+      }
+
+      &:not(li:hover > *, :focus) {
+        opacity: 0;
+      }
+    }
+
+    li wa-badge {
+      /* 1 scale below --wa-font-size-2xs for badge proportions in sidebar nav */
+      --font-size-3xs: round(calc(var(--wa-font-size-2xs) / 1.125), 1px);
+      font-size: var(--font-size-3xs);
+    }
+
+    /* Drawer top block outdents like the section headings so everything shares their icon edge */
+    .wa-mobile-only {
+      --icon-button-inset: calc((var(--wa-form-control-height) - 1.25 * var(--wa-font-size-m)) / 2);
+      margin-inline-start: calc(var(--wa-space-xs) * -1);
+    }
+
+    /* Pull the icon buttons out by their padding so the glyphs, not the buttons, meet the edges. inline-size: auto
+     * undoes wa-split's 100% so the negative margins can widen it. */
+    .wa-mobile-only > .wa-split {
+      inline-size: auto;
+      margin-inline: calc(var(--icon-button-inset) * -1);
+    }
+
+    wa-button#search-trigger::part(button),
+    .subheader-links wa-button::part(button) {
+      justify-content: flex-start;
+    }
+
+    /* site nav links: docs list rhythm and weight */
+    .subheader-links wa-button {
+      margin-inline-start: calc(var(--wa-border-width-s) * -1);
+    }
+
+    .subheader-links [slot='start'] {
+      min-inline-size: 1.25em; /* the headings' icon box; min- so a narrower icon still centers in it */
+      margin-inline-end: var(--wa-space-xs);
+    }
+
+    .subheader-links wa-button::part(button) {
+      height: auto;
+      line-height: var(--wa-line-height-condensed);
+      padding-block: calc(var(--wa-space-xs) - var(--wa-border-width-s));
+      padding-inline: 0;
+    }
+
+    .subheader-links wa-button:not(.current)::part(label) {
+      color: var(--wa-color-text-normal);
+      font-weight: var(--wa-font-weight-normal);
+    }
+
+    /* The icon buttons' padding already adds space above this divider, so match it below */
+    .wa-mobile-only > wa-divider {
+      margin-block-end: var(--wa-space-2xs);
+    }
+
+    /* current page: accent line replacing the section's left rail */
+    li:has(> .current),
+    li:has(> .wa-split > .current) {
+      position: relative;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset-block: calc(-1 * var(--wa-space-2xs));
+        inset-inline-start: calc(-1 * var(--wa-space-m) - var(--wa-border-width-s));
+        inline-size: var(--wa-border-width-s);
+        background: var(--wa-color-brand-on-quiet);
+      }
+    }
+
+    section:has(.current) h2 wa-icon {
+      color: var(--wa-color-brand-on-quiet);
+    }
+  }
+
+  #sidebar .is-planned {
+    color: var(--wa-color-text-quiet);
+  }
+
+  #sidebar nav {
+    padding-block-end: 1rem;
+  }
+
+  wa-page > #sidebar {
+    overflow: auto;
+    max-block-size: 100%;
+  }
+
+  /* Stretch #sidebar's overflow box to the drawer's edges (padding keeps content in place) so outdented icons and
+   * icon-button hover/focus rings aren't clipped on mobile. */
+  wa-page[view='mobile'] > #sidebar {
+    padding-inline: var(--wa-space-l);
+    margin-inline: calc(var(--wa-space-l) * -1);
+  }
+
+  wa-page:not([view='mobile']) > #sidebar {
+    padding-block: var(--wa-space-2xl);
+  }
+
+  wa-page:not([view='mobile'])::part(navigation) {
+    border-inline-end: var(--wa-border-style) var(--wa-panel-border-width) var(--wa-color-surface-border);
+  }
+
+  /* #endregion */
+
+  /* #region funsies + cosmetics */
+
+  /* decorative underline emphasis */
+  .appearance-underlined.variant-drawn {
+    --underline-color: currentColor;
+    position: relative;
+    text-decoration: none;
+    padding-block-end: 0.4em;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-end: 0;
+      inline-size: 100%;
+      block-size: 0.4em;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20'%3E%3Cpath d='M0,12 Q50,8 100,12' stroke='black' stroke-width='4' fill='none'/%3E%3C/svg%3E");
+      mask-repeat: no-repeat;
+      mask-size: 100% auto;
+      mask-position: 0 100%;
+      background-color: var(--underline-color);
+    }
+  }
+
+  /* Background utilities share an ::after decoration layer; content children are lifted above it. */
+  .background-grid,
+  .background-dot-grid,
+  .background-wa-pattern {
+    position: relative;
+
+    & > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+  }
+
+  /* grid background */
+  .background-grid {
+    --background-grid-spacing: var(--wa-space-2xl);
+    --background-grid-line-color: color-mix(in oklab, var(--wa-color-text-normal), transparent 90%);
+    --background-grid-line-width: var(--wa-border-width-s);
+    --background-subgrid-spacing: calc(var(--background-grid-spacing) / 2);
+    --background-subgrid-line-color: color-mix(in oklab, var(--wa-color-text-normal), transparent 95%);
+    --background-subgrid-line-width: var(--wa-border-width-s);
+
+    &::after {
+      background-image:
+        /* main grid - vertical lines */
+        linear-gradient(
+          to right,
+          var(--background-grid-line-color) var(--background-grid-line-width),
+          transparent var(--background-grid-line-width)
+        ),
+        /* main grid - horizontal lines */
+          linear-gradient(
+            to bottom,
+            var(--background-grid-line-color) var(--background-grid-line-width),
+            transparent var(--background-grid-line-width)
+          ),
+        /* sub-grid - vertical lines (offset by half the main grid spacing) */
+          linear-gradient(
+            to right,
+            var(--background-subgrid-line-color) var(--background-subgrid-line-width),
+            transparent var(--background-subgrid-line-width)
+          ),
+        /* sub-grid - horizontal lines (offset by half the main grid spacing) */
+          linear-gradient(
+            to bottom,
+            var(--background-subgrid-line-color) var(--background-subgrid-line-width),
+            transparent var(--background-subgrid-line-width)
+          );
+
+      background-size:
+        var(--background-grid-spacing) var(--background-grid-spacing),
+        var(--background-grid-spacing) var(--background-grid-spacing),
+        var(--background-subgrid-spacing) var(--background-subgrid-spacing),
+        var(--background-subgrid-spacing) var(--background-subgrid-spacing);
+
+      background-position:
+        0 0,
+        0 0,
+        calc(var(--background-grid-spacing) / 2) calc(var(--background-grid-spacing) / 2),
+        calc(var(--background-grid-spacing) / 2) calc(var(--background-grid-spacing) / 2);
+    }
+  }
+
+  /* dot grid background */
+  .background-dot-grid {
+    --background-dot-spacing: 1.5rem;
+    --background-dot-radius: 1.5px;
+    --background-dot-color: color-mix(in oklab, var(--wa-color-text-normal), transparent 85%);
+
+    &::after {
+      background-image: radial-gradient(
+        circle,
+        var(--background-dot-color) var(--background-dot-radius),
+        transparent var(--background-dot-radius)
+      );
+      background-size: var(--background-dot-spacing) var(--background-dot-spacing);
+    }
+  }
+
+  /* wa illustration background pattern */
+  .background-wa-pattern {
+    --background-pattern-color: transparent;
+    --background-pattern-image: url('/assets/images/bg-wa-pattern.svg');
+    --background-pattern-opacity: 0.3;
+    --background-pattern-size: auto;
+    --background-pattern-position: 0 0;
+
+    &::after {
+      background-color: var(--background-pattern-color);
+      background-image: var(--background-pattern-image);
+      background-repeat: repeat;
+      background-size: var(--background-pattern-size);
+      background-position: var(--background-pattern-position);
+      opacity: var(--background-pattern-opacity);
+    }
+  }
+
+  /* Edge fade masks — fade an element toward one edge until transparent. On a .background-* utility they mask
+   * only its ::after decoration (grid/dots fade, not content); elsewhere they mask the element. Tune via
+   * --wa-mask-fade-start / --wa-mask-fade-end (accept a length or %, so `calc(100% - 3rem)` fades a fixed
+   * distance) and --wa-mask-fade-direction. Masking a solid box makes a scrim that reveals content behind. */
+  .wa-mask-fade-below {
+    --wa-mask-fade-direction: to bottom;
+  }
+
+  .wa-mask-fade-above {
+    --wa-mask-fade-direction: to top;
+  }
+
+  .wa-mask-fade-below:not(:is(.background-grid, .background-dot-grid, .background-wa-pattern)),
+  .wa-mask-fade-above:not(:is(.background-grid, .background-dot-grid, .background-wa-pattern)),
+  :is(.background-grid, .background-dot-grid, .background-wa-pattern):is(
+      .wa-mask-fade-below,
+      .wa-mask-fade-above
+    )::after {
+    --wa-mask-fade-start: 60%;
+    --wa-mask-fade-end: 100%;
+    mask-image: linear-gradient(
+      var(--wa-mask-fade-direction),
+      #000 var(--wa-mask-fade-start),
+      transparent var(--wa-mask-fade-end)
+    );
+  }
+
+  /* Decorative heart that warms to brand orange and beats on hover. Pair with
+   * name="heart" animation="beat" — the animation is paused at rest. Use for
+   * affection / thank-you gestures (page footer, sign-offs, etc.). */
+  wa-icon.heart-affection {
+    --animation-iteration-count: 0;
+  }
+  wa-icon.heart-affection:hover {
+    --animation-iteration-count: infinite;
+    color: var(--wa-brand-orange);
+  }
+
+  /* icon swap on hover/focus: plain buttons + dropdown items (pair .icon-default / .icon-hover in icon slot) */
+  wa-button .icon-hover,
+  wa-dropdown-item .icon-hover[slot='icon'] {
+    display: none;
+  }
+  wa-button:hover .icon-default,
+  wa-dropdown-item:is(:hover, :focus-visible) .icon-default[slot='icon'] {
+    display: none;
+  }
+  wa-button:hover .icon-hover,
+  wa-dropdown-item:is(:hover, :focus-visible) .icon-hover[slot='icon'] {
+    display: inline-flex;
+  }
+
+  /* buttons that are "shushed" (visually muted) by default, but have their full presentation otherwise  */
+  wa-button.shush {
+    &:not(:hover):not(active)::part(button) {
+      color: var(--wa-color-text-quiet);
+    }
+  }
+
+  /* reducing the visual weight of peripheral presentational content */
+  .de-emphasize {
+    opacity: 0.6;
+  }
+
+  /* #region hover utilities */
+
+  /* Hover scale; override --hover-grow-scale per instance */
+  .hover-grow,
+  .hover-grow-from-direct-child {
+    --hover-grow-scale: 1.025;
+    transform-origin: center;
+    transition: transform var(--wa-transition-slow) var(--wa-transition-easing);
+  }
+
+  .hover-grow:is(:hover, :focus-visible) {
+    transform: scale(var(--hover-grow-scale));
+  }
+
+  /* Scale when a direct child link or button is hovered */
+  .hover-grow-from-direct-child:has(> :is(a, button):hover),
+  .hover-grow-from-direct-child:has(> :is(a, button):focus-visible) {
+    transform: scale(var(--hover-grow-scale));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hover-grow,
+    .hover-grow-from-direct-child {
+      transition: none;
+    }
+
+    .hover-grow:is(:hover, :focus-visible) {
+      transform: none;
+    }
+
+    .hover-grow-from-direct-child:has(> :is(a, button):hover),
+    .hover-grow-from-direct-child:has(> :is(a, button):focus-visible) {
+      transform: none;
+    }
+  }
+
+  /* Hover border + outline ring; pair with .hover-grow for card grids */
+  .hover-emphasize-border > wa-card {
+    outline: var(--wa-border-width-s) solid transparent;
+    transition:
+      border-color var(--wa-transition-normal),
+      outline-color var(--wa-transition-normal);
+  }
+
+  .hover-emphasize-border:is(:hover, :focus-visible) > wa-card {
+    border-color: var(--wa-color-brand-border-loud);
+    outline-color: var(--wa-color-brand-border-loud);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hover-emphasize-border > wa-card {
+      transition: none;
+    }
+  }
+
+  /* #endregion */
+  /* #endregion */
+
+  /* #region code blocks */
+  /* Browsers make an overflowing code block a tab stop so it can be scrolled by keyboard. */
+  /* Blocks with a copy button scroll the inner <code>, but the ring stays on the pre, which would clip an inset one. */
+  pre:is(:focus-visible, :has(> code:focus-visible)) {
+    outline: var(--wa-focus-ring);
+    outline-offset: var(--wa-focus-ring-offset);
+  }
+  /* #endregion */
+
+  /* #region resets */
+  code.appearance-plain {
+    background: transparent;
+    border: none;
+  }
+
+  a.appearance-plain {
+    --wa-color-text-link: var(--wa-color-text-normal);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  ul,
+  ol {
+    &.appearance-plain {
+      list-style: none;
+      padding-inline-start: 0;
+
+      li {
+        padding-inline-start: 0;
+      }
+    }
+  }
+
+  /* increasing visual size of icons in certain contexts (such as in plain buttons) */
+  wa-icon.icon-embiggen {
+    font-size: round(1.125em, 1px);
+  }
+
+  /* decreasing visual size of icons in certain contexts (such as in sidebar nav) */
+  wa-icon.icon-shrink {
+    font-size: round(0.875em, 1px);
+  }
+
+  /* duotone icons styled as small illustrations: dark primary + brand secondary, fully opaque */
+  wa-icon.duotone-illustrated {
+    --primary-color: var(--wa-color-text-normal);
+    --secondary-color: var(--wa-color-brand-80);
+    --secondary-opacity: 1;
+
+    .wa-dark & {
+      --secondary-color: var(--wa-color-brand-60);
+    }
+  }
+  /* #endregion */
+
+  /* #region animations */
+
+  @keyframes fa-float {
+    0% {
+      transform: translateY(0) translateX(0) rotate(0deg)
+        scale(var(--fa-float-squash-x, 1.02), var(--fa-float-squash-y, 0.98));
+      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33);
+    }
+    15% {
+      transform: translateY(calc(-0.4 * var(--fa-float-height, 6px))) translateX(var(--fa-float-drift, 1px))
+        rotate(var(--fa-float-tilt, 1deg)) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1);
+    }
+    35% {
+      transform: translateY(calc(-1 * var(--fa-float-height, 6px))) translateX(0) rotate(0deg)
+        scale(var(--fa-float-stretch-x, 0.98), var(--fa-float-stretch-y, 1.03));
+      animation-timing-function: cubic-bezier(0.5, 0, 0.5, 0);
+    }
+    50% {
+      transform: translateY(calc(-0.92 * var(--fa-float-height, 6px)))
+        translateX(calc(-0.5 * var(--fa-float-drift, 1px))) rotate(calc(-0.5 * var(--fa-float-tilt, 1deg)))
+        scale(0.995, 1.01);
+      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33);
+    }
+    70% {
+      transform: translateY(calc(-0.3 * var(--fa-float-height, 6px))) translateX(calc(-1 * var(--fa-float-drift, 1px)))
+        rotate(calc(-1 * var(--fa-float-tilt, 1deg))) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1);
+    }
+    90% {
+      transform: translateY(calc(0.05 * var(--fa-float-height, 6px))) translateX(0) rotate(0deg)
+        scale(var(--fa-float-squash-x, 1.02), var(--fa-float-squash-y, 0.98));
+      animation-timing-function: cubic-bezier(0.33, 0, 0.66, 1);
+    }
+    100% {
+      transform: translateY(0) translateX(0) rotate(0deg)
+        scale(var(--fa-float-squash-x, 1.02), var(--fa-float-squash-y, 0.98));
+    }
+  }
+
+  .fa-float {
+    animation-name: fa-float;
+    animation-delay: var(--fa-animation-delay, 0s);
+    animation-direction: var(--fa-animation-direction, normal);
+    animation-duration: var(--fa-animation-duration, 3s);
+    animation-iteration-count: var(--fa-animation-iteration-count, infinite);
+    animation-timing-function: var(--fa-animation-timing, ease-in-out);
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fa-float {
+      animation-delay: -1ms;
+      animation-duration: 1ms;
+      animation-iteration-count: 1;
+    }
+  }
+  /* #endregion */
+}
