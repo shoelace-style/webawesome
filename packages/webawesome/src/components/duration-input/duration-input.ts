@@ -371,7 +371,7 @@ export default class WaDurationInput extends WebAwesomeFormAssociatedElement {
 
   private isCompleteSegment(name: string, value: string) {
     if (name === 'Days') return value === '0';
-    if (name === 'Seconds' && this.withoutMilliseconds && /^[6-9]$/.test(value)) return true;
+    if ((name === 'Minutes' || name === 'Seconds') && /^[6-9]$/.test(value)) return true;
     return value.length === fields.find(field => field.name === name)!.width;
   }
 

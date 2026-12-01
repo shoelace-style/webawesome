@@ -77,7 +77,7 @@ describe('<wa-duration-input>', () => {
         el.value = '01:02:03.004';
         await el.updateComplete;
         el.shadowRoot!.querySelector<HTMLInputElement>('#minutes')!.focus();
-        await sendKeys({ type: '7' });
+        await sendKeys({ type: '4' });
         expect(el.valueAsMilliseconds).to.equal(3723004);
         expect(el.dayFriendlyValue).to.equal('0d 01h 02m 03.004s');
       });
@@ -263,14 +263,14 @@ describe('<wa-duration-input>', () => {
           <wa-duration-input label="Duration" value="01:02:03.004" no-hours></wa-duration-input>
         `);
         el.focus();
-        await sendKeys({ type: '7' });
+        await sendKeys({ type: '4' });
         el.hideMinutes();
         await el.updateComplete;
-        expect(el.value).to.equal('01:07:03.004');
+        expect(el.value).to.equal('01:04:03.004');
         expect(el.shadowRoot!.activeElement).to.equal(el.shadowRoot!.querySelector('#seconds'));
         await sendKeys({ type: '08' });
         await el.updateComplete;
-        expect(el.value).to.equal('01:07:08.004');
+        expect(el.value).to.equal('01:04:08.004');
         expect(el.shadowRoot!.activeElement).to.equal(el.shadowRoot!.querySelector('#milliseconds'));
       });
 
@@ -448,13 +448,13 @@ describe('<wa-duration-input>', () => {
         el.addEventListener('input', onInput);
         el.addEventListener('change', onChange);
         inputs[1].focus();
-        await sendKeys({ type: '7' });
+        await sendKeys({ type: '4' });
         await el.updateComplete;
-        expect(inputs[1].value).to.equal('7');
+        expect(inputs[1].value).to.equal('4');
         expect(el.value).to.equal('01:02:03.004');
         inputs[1].blur();
         await el.updateComplete;
-        expect(el.value).to.equal('01:07:03.004');
+        expect(el.value).to.equal('01:04:03.004');
         expect(onInput).to.have.been.calledOnce;
         expect(onChange).to.have.been.calledOnce;
       });
@@ -628,19 +628,55 @@ describe('<wa-duration-input>', () => {
         await el.updateComplete;
         second.focus();
         await sendKeys({ type: '7' });
-        expect(el.shadowRoot!.activeElement).to.equal(second);
+        expect(el.value).to.equal('01:02:07.004');
+        expect(el.shadowRoot!.activeElement).to.equal(el.shadowRoot!.querySelector('#milliseconds'));
       });
 
-      it('completes a single native-input seconds edit when milliseconds are hidden', async () => {
+      it('advances after a single 6–9 in minutes, including across hidden units', async () => {
+        const el = await fixture<WaDurationInput>(html` <wa-duration-input value="01:02:03.004"></wa-duration-input> `);
+        const minutes = el.shadowRoot!.querySelector<HTMLInputElement>('#minutes')!;
+        for (const digit of ['6', '7', '8', '9']) {
+          minutes.focus();
+          await sendKeys({ type: digit });
+          expect(el.value).to.equal(`01:0${digit}:03.004`);
+          expect(el.shadowRoot!.activeElement).to.equal(el.shadowRoot!.querySelector('#seconds'));
+        }
+        minutes.focus();
+        await sendKeys({ type: '5' });
+        expect(el.shadowRoot!.activeElement).to.equal(minutes);
+        await sendKeys({ type: '9' });
+        expect(el.value).to.equal('01:59:03.004');
+        el.withoutSeconds = true;
+        await el.updateComplete;
+        minutes.focus();
+        await sendKeys({ type: '7' });
+        expect(el.value).to.equal('01:07:03.004');
+        expect(el.shadowRoot!.activeElement).to.equal(el.shadowRoot!.querySelector('#milliseconds'));
+        el.withoutMilliseconds = true;
+        await el.updateComplete;
+        minutes.focus();
+        await sendKeys({ type: '8' });
+        expect(el.value).to.equal('01:08:03.004');
+        expect(el.shadowRoot!.activeElement).to.be.null;
+      });
+
+      it('advances after a single native-input minutes edit and blurs for final seconds', async () => {
         const el = await fixture<WaDurationInput>(html`
           <wa-duration-input no-microseconds value="01:02:03.004"></wa-duration-input>
         `);
+        const minute = el.shadowRoot!.querySelector<HTMLInputElement>('#minutes')!;
         const second = el.shadowRoot!.querySelector<HTMLInputElement>('#seconds')!;
+        minute.focus();
+        minute.value = '8';
+        minute.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        await Promise.resolve();
+        expect(el.value).to.equal('01:08:03.004');
+        expect(el.shadowRoot!.activeElement).to.equal(second);
         second.focus();
         second.value = '7';
         second.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
         await Promise.resolve();
-        expect(el.value).to.equal('01:02:07.004');
+        expect(el.value).to.equal('01:08:07.004');
         expect(el.shadowRoot!.activeElement).to.be.null;
       });
 
@@ -650,15 +686,15 @@ describe('<wa-duration-input>', () => {
         `);
         const inputs = el.shadowRoot!.querySelectorAll('input');
         inputs[1].focus();
-        await sendKeys({ type: '7' });
+        await sendKeys({ type: '4' });
         await sendKeys({ press: 'ArrowRight' });
-        expect(el.value).to.equal('01:07:03.004');
+        expect(el.value).to.equal('01:04:03.004');
         expect(el.shadowRoot!.activeElement).to.equal(inputs[2]);
         el.readonly = true;
         await el.updateComplete;
         await sendKeys({ type: '9' });
         await sendKeys({ press: 'ArrowUp' });
-        expect(el.value).to.equal('01:07:03.004');
+        expect(el.value).to.equal('01:04:03.004');
       });
 
       it('commits a native input edit and clears pending typing on reset', async () => {
@@ -673,7 +709,7 @@ describe('<wa-duration-input>', () => {
         input.blur();
         expect(el.value).to.equal('01:42:03.004');
         input.focus();
-        await sendKeys({ type: '7' });
+        await sendKeys({ type: '4' });
         form.reset();
         await el.updateComplete;
         input.blur();
