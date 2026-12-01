@@ -39,6 +39,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 - Added parts for `body` and `player` on the `<wa-video>` component to allow more control over styling.
 - Added the experimental `<wa-timeline>` component for showing a chronological list of events, such as an order history, activity feed, or changelog, in a column or a row [pr:2933] [pr:3057]
   - Added `<wa-timeline-item>` for the entries it shows
+- Added the experimental `<wa-ambiance>` component for coloring content to match an image, with a `tint` attribute that recolors the brand components inside
 - Added the `without-fragment` attribute to `<wa-include>` to include the whole file when `src` has a hash, as it did before 3.11.0 [issue:2875] [pr:3054]
 - Added guidance for loading Web Awesome in sandboxed environments, such as Claude.ai artifacts, to the installation docs, the agent skills, and `llms.txt` [issue:2418] [pr:3087]
 

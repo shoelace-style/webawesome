@@ -15,7 +15,7 @@ The major decisions:
 - **Trigger an action** — button, copy button, dropdown menu, button group, tabs
 - **Show feedback or status** — callout, toast, badge, spinner, progress, skeleton, tooltip, popover
 - **Capture input** — input, number input, textarea, date/time inputs, OTP input, file input (Pro), rich text editor (Pro)
-- **Show data** — format helpers, number ticker, relative time, counter, QR code, comparison, carousel, avatar, timeline, data grid (Pro), charts (Pro)
+- **Show data** — format helpers, number ticker, relative time, counter, QR code, comparison, carousel, avatar, ambiance, timeline, data grid (Pro), charts (Pro)
 - **Navigate or organize** — page, breadcrumb, tabs, accordion, details, tree, pagination, stepper, split panel, divider, card, tag, badge
 - **Overlay or float** — dialog, drawer, tooltip, popover, dropdown
 
@@ -153,6 +153,7 @@ Read-only data display.
 | A full-screen image / video viewer opened from thumbnails                | `<wa-lightbox>` with `<wa-lightbox-item>`                                                |
 | An iframe with zoom controls                                             | `<wa-zoomable-frame>`                                                                    |
 | A user avatar                                                            | `<wa-avatar>`                                                                            |
+| Content colored to match an image it contains (album art, product photo) | `<wa-ambiance>`                                                                          |
 | A chronological list of events (order history, activity feed, changelog) | `<wa-timeline>` with `<wa-timeline-item>`                                                |
 | A simple, static table                                                   | A native `<table>` (Web Awesome's native styles theme it)                                |
 | A sortable, filterable, selectable data table                            | `<wa-data-grid>` **(Pro)**                                                               |
