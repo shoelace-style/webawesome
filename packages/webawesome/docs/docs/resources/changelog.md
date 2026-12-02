@@ -41,11 +41,14 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
   - Added `<wa-timeline-item>` for the entries it shows
 - Added the `without-fragment` attribute to `<wa-include>` to include the whole file when `src` has a hash, as it did before 3.11.0 [issue:2875] [pr:3054]
 - Added guidance for loading Web Awesome in sandboxed environments, such as Claude.ai artifacts, to the installation docs, the agent skills, and `llms.txt` [issue:2418] [pr:3087]
+- Added the `tableMenuItems` property and the `wa-select` event to `<wa-rich-text-editor>` for adding your own items to the table options menu [issue:3100]
+- Added the `openSuggestions()` method and the `activeSuggestion` property to `<wa-rich-text-editor>` for opening the suggestions menu from code and reading the highlighted suggestion [issue:3101]
 
 :::
 
 :::fixed
 
+- Fixed a bug in `<wa-data-grid>` that showed the unpin button on a pinned column that wasn't `pinnable`, letting users unpin a column they couldn't pin again. Columns that use `pinned` without `pinnable` now stay pinned and show no pin button [issue:3102]
 - Fixed a bug in `<wa-dialog>`, `<wa-drawer>`, and `<wa-lightbox>` that reset an author-set `scrollbar-gutter` to `auto` while open when the page had no visible scrollbar [issue:2771] [pr:3085]
 - Fixed bugs in `<wa-dropdown>` when opening and closing the menu [issue:2882] [pr:3060]
   - Fixed a stale `wa-after-hide` event when the menu reopened during its hide animation
