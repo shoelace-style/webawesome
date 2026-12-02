@@ -7,11 +7,17 @@ synonyms:
   - dominant color
   - color extraction
   - adaptive color
+  - image colors
+  - accent color
+  - color thief
 use-cases:
   - music player
   - product card
   - profile header
   - image-based theming
+  - album art
+  - image glow
+  - hero image
 ---
 
 ```html {.example}
@@ -98,20 +104,29 @@ use-cases:
 </style>
 ```
 
-Colors come from the first `<img>` inside the component, even one nested in other elements. Use the `--ambiance-*` custom properties to style the component and its content.
+The component reads its colors from the first `<img>` inside it, even one nested in other elements. Use the `--ambiance-*` custom properties to style anything inside. For a CSS background or another image source, see [Using a Hidden Image](#using-a-hidden-image).
+
+```html
+<wa-ambiance>
+  <img src="cover.jpg" alt="Cover" crossorigin="anonymous" />
+  <p style="color: var(--ambiance-accent)">Now Playing</p>
+</wa-ambiance>
+```
+
+[Palette Colors](#palette-colors) lists the colors, and [Recoloring Components](#recoloring-components) shows how the `tint` attribute recolors brand components.
 
 :::info
 <strong>Add `crossorigin="anonymous"` to images from another origin.</strong><br />
-Colors are read through a `<canvas>`, so images are subject to [cross-origin restrictions](https://developer.mozilla.org/en-US/docs/Web/HTML/CORS_enabled_image). The image's server must also send an `Access-Control-Allow-Origin` header, or the image won't load at all.
+Without it, the image shows but [cross-origin restrictions](https://developer.mozilla.org/en-US/docs/Web/HTML/CORS_enabled_image) keep its colors from being read. The image's server must also send an `Access-Control-Allow-Origin` header, or the image won't load at all.
 :::
 
 ## Examples
 
 ### Palette Colors
 
-The `--ambiance-1` through `--ambiance-5` custom properties hold the five most common colors in the image, starting with the most common. For text on each one, use its partner from `--ambiance-on-1` through `--ambiance-on-5`, which is black or white, whichever has more contrast. White counts like any other color, so a photo on a white background has white in its palette. Transparent pixels are ignored, so a logo on a transparent background gives the logo's colors.
+The palette is the image's five most common colors, in the `--ambiance-1` through `--ambiance-5` custom properties. For text on each one, use its on-color from `--ambiance-on-1` through `--ambiance-on-5`: black or white, whichever has more contrast.
 
-When an image has fewer than five colors, the remaining properties repeat the last one.
+The swatches below are numbered 1 to 5, most common first.
 
 ```html {.example}
 <wa-ambiance class="ambiance-palette">
@@ -155,17 +170,25 @@ When an image has fewer than five colors, the remaining properties repeat the la
 </style>
 ```
 
+White counts like any other color, and transparent pixels are ignored. An image with fewer than five colors repeats its last one. The colors don't change with light or dark mode.
+
 ### Accent, Lightest & Darkest
 
-The `--ambiance-accent` custom property holds the most vivid color that covers at least 2% of the image, so a small spot of bright color isn't picked. The owl's orange eyes below are too small to be the accent. When several colors are nearly as vivid, the most common one wins. When an image has no vivid colors, such as a black and white photo, the accent is its most common color. `--ambiance-lightest` and `--ambiance-darkest` hold the lightest and darkest colors that cover at least 2% of the image, and each of the three has a matching `--ambiance-on-*` property for text.
+These three custom properties hold colors by role, not by how common they are. Each has an on-color in the matching `--ambiance-on-*` custom property.
 
-These three are chosen from every color the component extracts, so they aren't always in the palette.
+| Custom property       | Holds                                                     |
+| --------------------- | --------------------------------------------------------- |
+| `--ambiance-accent`   | The most vivid color that covers at least 2% of the image |
+| `--ambiance-lightest` | The lightest color that covers at least 2% of the image   |
+| `--ambiance-darkest`  | The darkest color that covers at least 2% of the image    |
+
+The swatches below show each one. The leaves cover less of the image than the white background, but they're the most vivid color, so they're the accent.
 
 ```html {.example}
 <wa-ambiance class="ambiance-roles">
   <img
-    src="https://images.unsplash.com/photo-1544648720-132573cb590d?auto=format&fit=crop&w=400&h=400&q=80"
-    alt="An owl with bright orange eyes and striped brown feathers"
+    src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&h=400&q=80"
+    alt="A sprig of green leaves against a white background"
     crossorigin="anonymous"
   />
   <div class="wa-stack wa-gap-xs">
@@ -199,11 +222,11 @@ These three are chosen from every color the component extracts, so they aren't a
 </style>
 ```
 
-### Tinting Components
+When several colors are nearly as vivid, the most common one wins. An image with no vivid colors uses its most common color as the accent. These three aren't always in the palette.
 
-Set the `tint` attribute to `brand` to replace the theme's brand color with the image's accent color inside the component. This recolors brand buttons, badges, and callouts, along with focus rings, links, and form controls such as switches, checkboxes, and sliders. The quiet and normal brand colors are mixed from the accent and the theme's surface and text colors, so they follow light and dark mode.
+### Recoloring Components
 
-Until the image's colors are available, and when they can't be read, components keep the theme's brand color.
+Set the `tint` attribute to `brand`, and the brand-colored components inside take their color from the image instead of your theme. That includes brand buttons, badges, callouts, links, focus rings, and form controls.
 
 ```html {.example}
 <div class="wa-grid ambiance-tint">
@@ -271,14 +294,18 @@ Until the image's colors are available, and when they can't be read, components 
 </style>
 ```
 
+The color keeps the accent's hue but adjusts its lightness, so buttons stand out and their text stays readable in light and dark mode. Until colors are read, and if they can't be, components keep the theme's brand color. To override one, set it on an element inside, since CSS on `<wa-ambiance>` itself can't change it, even with `!important`.
+
 :::info
-<strong>A theme or color scheme class inside the component resets the tint.</strong><br />
-Theme and color scheme classes such as `wa-dark` restore the theme's brand colors on elements inside the component, but not on the component itself.
+<strong>Theme classes inside undo the recoloring.</strong><br />
+An element with a theme or color scheme class, such as `wa-dark`, goes back to the theme's brand colors, along with its content. The same class on `<wa-ambiance>` itself doesn't.
 :::
 
 ### Deriving Colors
 
-Extracted colors work anywhere a CSS color does, including [relative color syntax](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_colors/Relative_colors) and [`color-mix()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color-mix). Use them to make softer or translucent versions of a color. The `--ambiance-on-*` colors are chosen for the original colors, so check that text stays readable when you change a color's lightness.
+The colors work anywhere a CSS color does, including [relative color syntax](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_colors/Relative_colors) and [`color-mix()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color-mix). Use them to make softer or translucent versions of a color.
+
+Each on-color is measured against its original color, so check that text stays readable when you change a color's lightness.
 
 ```html {.example}
 <wa-ambiance class="ambiance-derived">
@@ -314,9 +341,294 @@ Extracted colors work anywhere a CSS color does, including [relative color synta
 </style>
 ```
 
+### Glow
+
+Put a blurred gradient of the palette behind an image to give it a soft glow.
+
+The image below sits in a wrapper, since an `<img>` can't have pseudo-elements. The wrapper's `::before` pseudo-element holds a blurred conic gradient of the `--ambiance-1` through `--ambiance-5` custom properties.
+
+```html {.example}
+<wa-ambiance class="ambiance-glow">
+  <div class="ambiance-glow-art">
+    <img
+      src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=400&h=400&q=80"
+      alt="Oil bubbles on water over swirls of orange, purple, pink, blue, and yellow"
+      crossorigin="anonymous"
+    />
+  </div>
+</wa-ambiance>
+
+<style>
+  .ambiance-glow {
+    display: grid;
+    place-items: center;
+    padding: var(--wa-space-3xl);
+
+    .ambiance-glow-art {
+      position: relative;
+      isolation: isolate;
+      inline-size: min(100%, 14rem);
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: var(--wa-border-radius-l);
+        background: conic-gradient(
+          in oklab,
+          var(--ambiance-1),
+          var(--ambiance-2),
+          var(--ambiance-3),
+          var(--ambiance-4),
+          var(--ambiance-5),
+          var(--ambiance-1)
+        );
+        filter: blur(var(--wa-space-xl));
+        scale: 1.1;
+      }
+    }
+
+    img {
+      display: block;
+      inline-size: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: var(--wa-border-radius-l);
+    }
+  }
+</style>
+```
+
+### Colored Surface
+
+To color a whole surface, set the theme's surface and text design tokens to a color and its on-color. Mix the border from the on-color. The quiet brand colors from the `tint` attribute mix from these tokens too, so they match.
+
+Below, the card uses the `--ambiance-darkest` and `--ambiance-on-darkest` custom properties, and the `tint` attribute colors the button.
+
+```html {.example}
+<wa-ambiance tint="brand" class="ambiance-surface">
+  <wa-card>
+    <div slot="media" class="wa-frame:landscape">
+      <img
+        src="https://images.unsplash.com/photo-1544648720-132573cb590d?auto=format&fit=crop&crop=top&w=600&h=338&q=80"
+        alt="An owl in profile with a bright orange eye"
+        crossorigin="anonymous"
+      />
+    </div>
+    <div class="wa-stack wa-gap-xs">
+      <span class="wa-heading-m">Owl Prowl</span>
+      <span>An evening walk through the old woods, listening for who's still awake.</span>
+    </div>
+    <wa-button slot="footer" variant="brand">Start Route</wa-button>
+  </wa-card>
+</wa-ambiance>
+
+<style>
+  .ambiance-surface {
+    --wa-color-surface-default: var(--ambiance-darkest);
+    --wa-color-text-normal: var(--ambiance-on-darkest);
+    --wa-color-surface-border: color-mix(in oklab, var(--ambiance-on-darkest) 20%, transparent);
+
+    wa-card {
+      max-inline-size: 24rem;
+    }
+  }
+</style>
+```
+
+### Text Over an Image
+
+To put text over an image, add a gradient between them from the `--ambiance-darkest` custom property to transparent. Color the text with `--ambiance-on-darkest`, and keep it over the solid part of the gradient, since that's what the on-color is measured against.
+
+```html {.example}
+<wa-ambiance class="ambiance-overlay">
+  <img
+    src="https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=1200&h=800&q=80"
+    alt="Rows of purple lavender under an orange sunset"
+    crossorigin="anonymous"
+  />
+  <div class="ambiance-overlay-caption wa-stack wa-gap-2xs">
+    <span class="wa-heading-xl">Lavender Season</span>
+    <span>Open at sunrise, June to August</span>
+  </div>
+</wa-ambiance>
+
+<style>
+  .ambiance-overlay {
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--wa-border-radius-l);
+
+    > * {
+      grid-area: 1 / 1;
+    }
+
+    img {
+      inline-size: 100%;
+      min-block-size: 16rem;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+    }
+
+    .ambiance-overlay-caption {
+      align-self: end;
+      padding: var(--wa-space-2xl) var(--wa-space-l) var(--wa-space-m);
+      background: linear-gradient(to top, var(--ambiance-darkest) calc(100% - var(--wa-space-2xl)), transparent);
+      color: var(--ambiance-on-darkest);
+    }
+  }
+</style>
+```
+
+### Grid of Images
+
+Each component reads its own image, so one shared rule gives every card in a grid its own colors. Below, each caption uses the `--ambiance-darkest` and `--ambiance-on-darkest` custom properties.
+
+```html {.example}
+<div class="ambiance-grid wa-grid">
+  <wa-ambiance>
+    <img
+      src="https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=400&h=400&q=80"
+      alt="Rows of purple lavender under an orange sunset"
+      crossorigin="anonymous"
+    />
+    <div class="ambiance-grid-caption">
+      <span class="ambiance-grid-title">Lavender</span>
+      <span class="ambiance-grid-meta">Fields at dusk</span>
+    </div>
+  </wa-ambiance>
+  <wa-ambiance>
+    <img
+      src="https://images.unsplash.com/photo-1544648720-132573cb590d?auto=format&fit=crop&w=400&h=400&q=80"
+      alt="An owl with bright orange eyes and striped brown feathers"
+      crossorigin="anonymous"
+    />
+    <div class="ambiance-grid-caption">
+      <span class="ambiance-grid-title">Owl</span>
+      <span class="ambiance-grid-meta">Night watch</span>
+    </div>
+  </wa-ambiance>
+  <wa-ambiance>
+    <img
+      src="https://images.unsplash.com/photo-1590872000386-4348c6393115?auto=format&fit=crop&w=600&q=80"
+      alt="An orange poppy against a blue sky"
+      crossorigin="anonymous"
+    />
+    <div class="ambiance-grid-caption">
+      <span class="ambiance-grid-title">Poppy</span>
+      <span class="ambiance-grid-meta">Summer bloom</span>
+    </div>
+  </wa-ambiance>
+  <wa-ambiance>
+    <img
+      src="https://images.unsplash.com/photo-1563601841845-74a0a8ab7c8a?auto=format&fit=crop&w=600&q=80"
+      alt="A white daisy against a magenta background"
+      crossorigin="anonymous"
+    />
+    <div class="ambiance-grid-caption">
+      <span class="ambiance-grid-title">Daisy</span>
+      <span class="ambiance-grid-meta">Single stem</span>
+    </div>
+  </wa-ambiance>
+  <wa-ambiance>
+    <img
+      src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=400&h=400&q=80"
+      alt="A starry sky over snowy mountains"
+      crossorigin="anonymous"
+    />
+    <div class="ambiance-grid-caption">
+      <span class="ambiance-grid-title">Mountains</span>
+      <span class="ambiance-grid-meta">Clear skies</span>
+    </div>
+  </wa-ambiance>
+  <wa-ambiance>
+    <img
+      src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=400&h=400&q=80"
+      alt="Oil bubbles on water over swirls of orange, purple, pink, blue, and yellow"
+      crossorigin="anonymous"
+    />
+    <div class="ambiance-grid-caption">
+      <span class="ambiance-grid-title">Bubbles</span>
+      <span class="ambiance-grid-meta">Oil and water</span>
+    </div>
+  </wa-ambiance>
+  <wa-ambiance>
+    <img
+      src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&h=400&q=80"
+      alt="A sprig of green leaves against a white background"
+      crossorigin="anonymous"
+    />
+    <div class="ambiance-grid-caption">
+      <span class="ambiance-grid-title">Greenery</span>
+      <span class="ambiance-grid-meta">New leaves</span>
+    </div>
+  </wa-ambiance>
+  <wa-ambiance>
+    <img
+      src="https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=400&h=400&q=80"
+      alt="A bunch of roses dyed in rainbow colors"
+      crossorigin="anonymous"
+    />
+    <div class="ambiance-grid-caption">
+      <span class="ambiance-grid-title">Roses</span>
+      <span class="ambiance-grid-meta">Dyed petals</span>
+    </div>
+  </wa-ambiance>
+</div>
+
+<style>
+  .ambiance-grid {
+    --min-column-size: 8rem;
+
+    wa-ambiance {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
+      border-radius: var(--wa-border-radius-l);
+    }
+
+    img {
+      display: block;
+      inline-size: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 0;
+    }
+
+    .ambiance-grid-caption {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      gap: var(--wa-space-3xs);
+      padding: var(--wa-space-s) var(--wa-space-m);
+      background: var(--ambiance-darkest);
+      color: var(--ambiance-on-darkest);
+    }
+
+    .ambiance-grid-title {
+      font-weight: var(--wa-font-weight-semibold);
+    }
+
+    .ambiance-grid-meta {
+      font-size: var(--wa-font-size-s);
+      color: color-mix(in oklab, var(--ambiance-on-darkest) 75%, var(--ambiance-darkest));
+    }
+  }
+</style>
+```
+
 ### Using a Hidden Image
 
-When the image is shown another way, such as a CSS background or a component that renders its own image like [avatar](/docs/components/avatar), add an `<img>` with the same source and the `hidden` attribute. The component reads its colors without showing it. Don't add `loading="lazy"` to a hidden image, since it will never load.
+If the image is shown another way, such as a CSS background or the [avatar](/docs/components/avatar) component, add an `<img>` with the same source. Give it the `hidden` attribute, and the component reads its colors without showing it.
+
+Give the hidden image an empty `alt`, since the visible image already has a description.
+
+:::warning
+<strong>Don't add `loading="lazy"` to a hidden image.</strong><br />
+A hidden lazy image never loads, so the component never gets its colors.
+:::
 
 ```html {.example}
 <wa-ambiance class="ambiance-profile">
@@ -362,9 +674,9 @@ When the image is shown another way, such as a CSS background or a component tha
 
 ### Fallback Colors
 
-Before an image loads, and when its colors can't be read, each custom property uses a theme color, listed in the [API reference](#css-custom-properties). To use your own, set them on the component in a stylesheet. The `style` attribute won't work, since the component sets its colors there.
+Before the first image loads, when it fails or can't be read, and when there's no image, the `--ambiance-*` custom properties hold theme colors instead. The palette falls back to a neutral gray and the accent to your brand color ([full list](#css-custom-properties)). To choose your own, set them on the component in a stylesheet.
 
-When the image fails to load or its pixels can't be read, the component emits the `wa-error` event and has the `error` custom state, so `wa-ambiance:state(error)` targets it. Once colors are available, it has the `loaded` custom state instead. The image below has no `crossorigin` attribute, so it shows, but its colors can't be read.
+The image below has no `crossorigin` attribute, so its colors can't be read. Its stylesheet sets `--ambiance-1` to the brand color instead of gray.
 
 ```html {.example}
 <wa-ambiance class="ambiance-fallback">
@@ -405,90 +717,43 @@ When the image fails to load or its pixels can't be read, the component emits th
 </style>
 ```
 
-### Changing the Image
+The component writes its colors to its `style` attribute, so values you set there are overwritten.
 
-Colors are extracted again each time the image loads, so changing its `src` or `srcset`, or replacing the image, updates them. The previous colors stay until the new ones are ready. Removing the image restores the fallback colors.
+### States
 
-```html {.example}
-<wa-ambiance tint="brand" id="ambiance-changing" class="wa-stack">
-  <div class="ambiance-changing-preview">
-    <img
-      src="https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=400&h=400&q=80"
-      alt="A pink tulip against a pale pink background"
-      crossorigin="anonymous"
-    />
-    <div class="wa-stack wa-gap-s">
-      <span class="wa-heading-m">Today's Plant</span>
-      <wa-progress-bar value="60" label="Watering progress"></wa-progress-bar>
-      <div><wa-button variant="brand">Water It</wa-button></div>
-    </div>
-  </div>
+Use the component's custom states and events to style or script each case.
 
-  <wa-divider></wa-divider>
+| Situation                                           | Custom state | Event      |
+| --------------------------------------------------- | ------------ | ---------- |
+| Colors were read                                    | `loaded`     | `wa-load`  |
+| The image failed to load or couldn't be read        | `error`      | `wa-error` |
+| There's no image, or the first one is still loading | Neither      | None       |
 
-  <wa-radio-group
-    label="Plant"
-    orientation="horizontal"
-    value="https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=400&h=400&q=80"
-  >
-    <wa-radio
-      appearance="button"
-      value="https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=400&h=400&q=80"
-      data-alt="A pink tulip against a pale pink background"
-      >Tulip</wa-radio
-    >
-    <wa-radio
-      appearance="button"
-      value="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&h=400&q=80"
-      data-alt="A sprig of green leaves against a white background"
-      >Greenery</wa-radio
-    >
-    <wa-radio
-      appearance="button"
-      value="https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=400&h=400&q=80"
-      data-alt="A bunch of roses dyed in rainbow colors"
-      >Roses</wa-radio
-    >
-  </wa-radio-group>
-</wa-ambiance>
+Target a state with the `:state()` selector. This rule shows a message only in the `error` custom state, as the [Fallback Colors](#fallback-colors) example does:
 
-<style>
-  #ambiance-changing .ambiance-changing-preview {
-    display: grid;
-    grid-template-columns: clamp(5rem, 25%, 8rem) 1fr;
-    gap: var(--wa-space-l);
-    align-items: center;
-    padding: var(--wa-space-m);
-    border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
-    border-radius: var(--wa-border-radius-l);
+```css
+.message {
+  display: none;
+}
 
-    img {
-      inline-size: 100%;
-      aspect-ratio: 1;
-      object-fit: cover;
-      border-radius: var(--wa-border-radius-m);
-    }
-  }
-</style>
-
-<script>
-  const container = document.getElementById('ambiance-changing');
-  const img = container.querySelector('img');
-  const group = container.querySelector('wa-radio-group');
-
-  group.addEventListener('change', () => {
-    const radio = [...group.querySelectorAll('wa-radio')].find(radio => radio.value === group.value);
-    img.src = radio.value;
-    img.alt = radio.dataset.alt;
-  });
-</script>
+wa-ambiance:state(error) .message {
+  display: block;
+}
 ```
+
+The events are emitted when each state is set. [Reading the Palette](#reading-the-palette) uses the `wa-load` event.
 
 ### Reading the Palette
 
-The `palette` property holds up to five colors, most common first. Each one has `color` and `on` hex values and a `proportion` from 0 to 1 for how much of the image it covers. It's empty when no colors are available. The `wa-load` event is emitted each time colors are extracted.
+The `palette` property holds up to five entries, most common first, and is empty when no colors are available. Each entry has three fields:
 
-Components inside, such as [icon](/docs/components/icon) and [animated image](/docs/components/animated-image), emit their own `wa-load` and `wa-error` events, which bubble through the component. Check `event.target` before reacting.
+| Field        | Holds                                                                   |
+| ------------ | ----------------------------------------------------------------------- |
+| `color`      | The color as a hex value                                                |
+| `on`         | Black or white as a hex value, whichever has more contrast with `color` |
+| `proportion` | How much of the image the color covers, from 0 to 1                     |
+
+Read it in a `wa-load` event handler, since the event is emitted each time colors are read. Components inside, such as [icon](/docs/components/icon) and [animated image](/docs/components/animated-image), emit their own `wa-load` and `wa-error` events that bubble up, so check `event.target`.
 
 ```html {.example}
 <div id="ambiance-javascript" class="wa-flank wa-align-items-center">
@@ -571,6 +836,257 @@ Components inside, such as [icon](/docs/components/icon) and [animated image](/d
 
   customElements.whenDefined('wa-ambiance').then(() => {
     if (ambiance.palette.length) showPalette();
+  });
+</script>
+```
+
+### Changing the Image
+
+The component reads colors again each time the image loads, so changing its `src` or `srcset` attribute, or swapping the image, updates them. The previous colors stay until the new ones are ready.
+
+Colors switch at once unless their custom properties are registered. To fade between them:
+
+1. Register each custom property you use with `@property`.
+2. Transition them on the component.
+3. Put the transition inside a `prefers-reduced-motion: no-preference` media query, so colors switch at once for people who turn motion off.
+
+```html {.example}
+<wa-ambiance tint="brand" id="ambiance-changing" class="wa-stack">
+  <div class="ambiance-changing-preview">
+    <img
+      src="https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=400&h=400&q=80"
+      alt="A pink tulip against a pale pink background"
+      crossorigin="anonymous"
+    />
+    <div class="wa-stack wa-gap-s">
+      <span class="wa-heading-m">Today's Plant</span>
+      <wa-progress-bar value="60" label="Watering progress"></wa-progress-bar>
+      <div><wa-button variant="brand">Water It</wa-button></div>
+    </div>
+  </div>
+
+  <wa-divider></wa-divider>
+
+  <wa-radio-group
+    label="Plant"
+    orientation="horizontal"
+    value="https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=400&h=400&q=80"
+  >
+    <wa-radio
+      appearance="button"
+      value="https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=400&h=400&q=80"
+      data-alt="A pink tulip against a pale pink background"
+      >Tulip</wa-radio
+    >
+    <wa-radio
+      appearance="button"
+      value="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&h=400&q=80"
+      data-alt="A sprig of green leaves against a white background"
+      >Greenery</wa-radio
+    >
+    <wa-radio
+      appearance="button"
+      value="https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=400&h=400&q=80"
+      data-alt="A bunch of roses dyed in rainbow colors"
+      >Roses</wa-radio
+    >
+  </wa-radio-group>
+</wa-ambiance>
+
+<style>
+  @property --ambiance-accent {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #ambiance-changing {
+      transition: --ambiance-accent var(--wa-transition-slow) var(--wa-transition-easing);
+    }
+  }
+
+  #ambiance-changing wa-button::part(base) {
+    transition: none;
+  }
+
+  #ambiance-changing .ambiance-changing-preview {
+    display: grid;
+    grid-template-columns: clamp(5rem, 25%, 8rem) 1fr;
+    gap: var(--wa-space-l);
+    align-items: center;
+    padding: var(--wa-space-m);
+    border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
+    border-radius: var(--wa-border-radius-l);
+
+    img {
+      inline-size: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: var(--wa-border-radius-m);
+    }
+  }
+</style>
+
+<script>
+  const container = document.getElementById('ambiance-changing');
+  const img = container.querySelector('img');
+  const group = container.querySelector('wa-radio-group');
+
+  group.addEventListener('change', () => {
+    const radio = [...group.querySelectorAll('wa-radio')].find(radio => radio.value === group.value);
+    img.src = radio.value;
+    img.alt = radio.dataset.alt;
+  });
+</script>
+```
+
+The example also turns off the button's own transition, so its text doesn't fade through gray.
+
+### Uploading an Image
+
+To theme content from a picked file, set the image's `src` to an object URL from [`URL.createObjectURL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static), and revoke the previous one when it changes.
+
+A local file doesn't need the `crossorigin` attribute, since an object URL has the page's origin.
+
+```html {.example}
+<div id="ambiance-upload" class="wa-stack">
+  <wa-ambiance tint="brand">
+    <wa-card>
+      <div slot="media" class="wa-frame:landscape">
+        <img
+          src="https://images.unsplash.com/photo-1590872000386-4348c6393115?auto=format&fit=crop&w=600&q=80"
+          alt="An orange poppy against a blue sky"
+          crossorigin="anonymous"
+        />
+      </div>
+      <div class="wa-stack wa-gap-2xs">
+        <span class="wa-heading-m">Spring Seed Swap</span>
+        <span>Saturday, April 18 at 10 AM</span>
+      </div>
+      <wa-button slot="footer" variant="brand">RSVP</wa-button>
+    </wa-card>
+  </wa-ambiance>
+
+  <wa-divider></wa-divider>
+
+  <div class="wa-stack wa-gap-2xs">
+    <label for="ambiance-upload-file">Cover image</label>
+    <input id="ambiance-upload-file" type="file" accept="image/*" />
+  </div>
+</div>
+
+<style>
+  #ambiance-upload wa-card {
+    max-inline-size: 24rem;
+  }
+</style>
+
+<script>
+  const container = document.getElementById('ambiance-upload');
+  const cover = container.querySelector('img');
+  const input = container.querySelector('input[type="file"]');
+  let coverUrl;
+
+  input.addEventListener('change', () => {
+    if (input.files.length === 0) return;
+    if (coverUrl) URL.revokeObjectURL(coverUrl);
+    coverUrl = URL.createObjectURL(input.files[0]);
+    cover.src = coverUrl;
+    cover.alt = 'Uploaded cover photo';
+  });
+</script>
+```
+
+:::info
+<strong>Ask for a description of uploaded images.</strong><br />
+The page can't know what a picked photo shows. Collect alt text, and use a generic description until you have it.
+:::
+
+### Following a Carousel
+
+To color a [carousel](/docs/components/carousel) by its current slide:
+
+1. Put a hidden image before the carousel. It has to come first, since a looping carousel adds copies of its slides.
+2. Give it the first slide's URL, since the `wa-slide-change` event isn't emitted on first render.
+3. On `wa-slide-change`, copy the current slide's URL to the hidden image.
+
+```html {.example}
+<wa-ambiance tint="brand" id="ambiance-carousel">
+  <img
+    src="https://images.unsplash.com/photo-1590872000386-4348c6393115?auto=format&fit=crop&w=600&q=80"
+    alt=""
+    crossorigin="anonymous"
+    hidden
+  />
+  <wa-carousel loop navigation pagination>
+    <wa-carousel-item>
+      <img
+        src="https://images.unsplash.com/photo-1590872000386-4348c6393115?auto=format&fit=crop&w=600&q=80"
+        alt="An orange poppy against a blue sky"
+        crossorigin="anonymous"
+      />
+    </wa-carousel-item>
+    <wa-carousel-item>
+      <img
+        src="https://images.unsplash.com/photo-1544648720-132573cb590d?auto=format&fit=crop&w=400&h=400&q=80"
+        alt="An owl with bright orange eyes and striped brown feathers"
+        crossorigin="anonymous"
+      />
+    </wa-carousel-item>
+    <wa-carousel-item>
+      <img
+        src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&h=400&q=80"
+        alt="A sprig of green leaves against a white background"
+        crossorigin="anonymous"
+      />
+    </wa-carousel-item>
+    <wa-carousel-item>
+      <img
+        src="https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=400&h=400&q=80"
+        alt="A bunch of roses dyed in rainbow colors"
+        crossorigin="anonymous"
+      />
+    </wa-carousel-item>
+  </wa-carousel>
+</wa-ambiance>
+
+<style>
+  @property --ambiance-accent {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #ambiance-carousel {
+      transition: --ambiance-accent var(--wa-transition-slow) var(--wa-transition-easing);
+    }
+  }
+
+  #ambiance-carousel {
+    wa-carousel-item {
+      padding: var(--wa-space-m);
+      border-radius: var(--wa-border-radius-l);
+      background: color-mix(in oklab, var(--wa-color-brand-fill-loud) 30%, var(--wa-color-surface-default));
+    }
+
+    wa-carousel-item img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      border-radius: var(--wa-border-radius-m);
+    }
+  }
+</style>
+
+<script>
+  const container = document.getElementById('ambiance-carousel');
+  const source = container.querySelector(':scope > img');
+  const carousel = container.querySelector('wa-carousel');
+
+  carousel.addEventListener('wa-slide-change', event => {
+    source.src = event.detail.slide.querySelector('img').src;
   });
 </script>
 ```
