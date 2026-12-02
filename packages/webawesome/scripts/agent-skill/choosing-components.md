@@ -15,7 +15,7 @@ The major decisions:
 - **Trigger an action** — button, copy button, dropdown menu, button group, tabs
 - **Show feedback or status** — callout, toast, badge, spinner, progress, skeleton, tooltip, popover
 - **Capture input** — input, number input, textarea, date/time inputs, OTP input, file input (Pro), rich text editor (Pro)
-- **Show data** — format helpers, number ticker, relative time, counter, QR code, comparison, carousel, avatar, ambiance, timeline, data grid (Pro), charts (Pro)
+- **Show data** — format helpers, number ticker, relative time, counter, QR code, comparison, carousel, avatar, timeline, data grid (Pro), charts (Pro)
 - **Navigate or organize** — page, breadcrumb, tabs, accordion, details, tree, pagination, stepper, split panel, divider, card, tag, badge
 - **Overlay or float** — dialog, drawer, tooltip, popover, dropdown
 

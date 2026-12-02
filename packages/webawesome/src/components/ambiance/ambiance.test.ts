@@ -134,6 +134,32 @@ function expectColor(actual: string, expected: string) {
   expect(isClose(actual, expected), `${actual} should be close to ${expected}`).to.be.true;
 }
 
+/** Resolves a color custom property inside an element to a hex color by painting it. */
+function resolvedColor(el: Element, name: string) {
+  const probe = document.createElement('span');
+  probe.style.color = `var(${name})`;
+  el.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  const context = document.createElement('canvas').getContext('2d')!;
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+  return '#' + [r, g, b].map(value => value.toString(16).padStart(2, '0')).join('');
+}
+
+function contrastRatio(first: string, second: string) {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map(i => {
+      const channel = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [lighter, darker] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 const inline = (el: HTMLElement, name: string) => el.style.getPropertyValue(name);
 const computed = (el: Element, name: string) => getComputedStyle(el).getPropertyValue(name).trim();
 
@@ -616,8 +642,8 @@ describe('<wa-ambiance>', () => {
           expect(computed(child, '--wa-color-brand-fill-loud')).to.equal(themeValue);
 
           await setSource(el, BLOCKS);
-          expect(computed(child, '--wa-color-brand-fill-loud')).to.equal(inline(el, '--ambiance-accent'));
-          expect(computed(child, '--wa-color-brand-on-loud')).to.equal('#ffffff');
+          expectColor(resolvedColor(child, '--wa-color-brand-fill-loud'), inline(el, '--ambiance-accent'));
+          expect(resolvedColor(child, '--wa-color-brand-on-loud')).to.equal('#ffffff');
 
           el.removeAttribute('tint');
           await el.updateComplete;
@@ -628,9 +654,38 @@ describe('<wa-ambiance>', () => {
           const el = await fixture<WaAmbiance>(
             html`<wa-ambiance tint="brand" class="wa-dark"><img alt="" /><span>Content</span></wa-ambiance>`,
           );
-          await setSource(el, BLOCKS);
           const child = el.querySelector('span')!;
-          expect(computed(child, '--wa-color-brand-fill-loud')).to.equal(inline(el, '--ambiance-accent'));
+          const themeFill = resolvedColor(child, '--wa-color-brand-fill-loud');
+          await setSource(el, BLOCKS);
+          expect(resolvedColor(child, '--wa-color-brand-fill-loud')).to.not.equal(themeFill);
+        });
+
+        it('should keep the loud fill visible and its text readable in light and dark', async () => {
+          const el = await fixture<WaAmbiance>(
+            html`<wa-ambiance tint="brand"><img alt="" /><span>Content</span></wa-ambiance>`,
+          );
+          const child = el.querySelector('span')!;
+          const accents = [
+            ['pale blue', '#dfe4f9'],
+            ['yellow', '#f9cd35'],
+            ['near black', '#101019'],
+            ['mid pink', '#c34b78'],
+            ['mid teal', '#00967a'],
+            ['pure blue', '#0000ff'],
+            ['navy', '#1e40af'],
+          ];
+
+          for (const scheme of ['wa-light', 'wa-dark']) {
+            el.className = scheme;
+            for (const [name, accent] of accents) {
+              await setSource(el, makeImage([[accent, 10]]));
+              const surface = resolvedColor(child, '--wa-color-surface-default');
+              const fill = resolvedColor(child, '--wa-color-brand-fill-loud');
+              const onFill = resolvedColor(child, '--wa-color-brand-on-loud');
+              expect(contrastRatio(fill, surface), `${name} fill, ${scheme}`).to.be.at.least(3);
+              expect(contrastRatio(onFill, fill), `${name} text, ${scheme}`).to.be.at.least(4.5);
+            }
+          }
         });
       });
     });
