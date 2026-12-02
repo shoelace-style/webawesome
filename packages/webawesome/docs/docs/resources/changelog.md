@@ -45,6 +45,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 
 :::fixed
 
+- Fixed an issue in `<wa-button>` when a `<wa-badge>` was slotted in, it would not properly be contained in Safari. [issue:3113] [pr:3114]
 - Fixed bugs in `<wa-dropdown>` when opening and closing the menu [issue:2882] [pr:3060]
   - Fixed a stale `wa-after-hide` event when the menu reopened during its hide animation
   - Fixed an open dropdown ignoring [[Escape]] and clicks outside after it was removed and reattached
