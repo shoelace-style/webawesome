@@ -1,4 +1,4 @@
-import { getPaletteSync, type Color } from 'colorthief';
+import { createColor, getPaletteSync, type Color } from 'colorthief';
 import { html, isServer } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { WaErrorEvent } from '../../events/error.js';
@@ -20,6 +20,9 @@ const MIN_ACCENT_CHROMA = 0.03;
 
 /** Colors at least this fraction of the highest chroma count as a tie, and the most common one wins. */
 const ACCENT_TIE_RATIO = 0.9;
+
+/** Colors closer than this in OKLab are one color split by the quantizer, so they merge. */
+const MERGE_DISTANCE = 0.04;
 
 /** Pixels less opaque than this are skipped. Matches the default in colorthief. */
 const ALPHA_THRESHOLD = 125;
@@ -64,6 +67,36 @@ function readPixels(img: HTMLImageElement) {
 function isCrossOriginWithoutCors(img: HTMLImageElement) {
   const { origin, protocol } = new URL(img.currentSrc, location.href);
   return !img.crossOrigin && protocol !== 'data:' && origin !== location.origin;
+}
+
+/** Returns the distance between two colors in OKLab. */
+function oklabDistance(first: Color, second: Color) {
+  const toOklab = (color: Color) => {
+    const { l, c, h } = color.oklch();
+    const radians = (h * Math.PI) / 180;
+    return [l, c * Math.cos(radians), c * Math.sin(radians)];
+  };
+  const [l1, a1, b1] = toOklab(first);
+  const [l2, a2, b2] = toOklab(second);
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
+}
+
+/** Merges each color into the most common earlier one within MERGE_DISTANCE, summing their coverage. */
+function mergeSimilar(colors: Color[]) {
+  const merged: Color[] = [];
+  for (const color of colors.sort((a, b) => b.population - a.population)) {
+    const index = merged.findIndex(kept => oklabDistance(kept, color) < MERGE_DISTANCE);
+    const kept = merged[index];
+    if (kept) {
+      // Colors are read-only, so a new one carries the summed coverage.
+      const { r, g, b } = kept.rgb(kept.gamut);
+      const population = kept.population + color.population;
+      merged[index] = createColor(r, g, b, population, kept.proportion + color.proportion, kept.gamut);
+    } else {
+      merged.push(color);
+    }
+  }
+  return merged.sort((a, b) => b.proportion - a.proportion);
 }
 
 /** Whether any pixel is opaque enough to sample. */
@@ -266,7 +299,7 @@ export default class WaAmbiance extends WebAwesomeElement {
       return;
     }
 
-    colors.sort((a, b) => b.population - a.population);
+    colors = mergeSimilar(colors);
     const candidates = colors.filter(color => color.proportion >= MIN_PROPORTION);
     const maxChroma = Math.max(...candidates.map(color => color.oklch().c));
     const vivid = candidates.find(color => color.oklch().c >= maxChroma * ACCENT_TIE_RATIO)!;
