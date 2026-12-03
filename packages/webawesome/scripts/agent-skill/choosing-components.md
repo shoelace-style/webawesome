@@ -153,6 +153,7 @@ Read-only data display.
 | A full-screen image / video viewer opened from thumbnails                | `<wa-lightbox>` with `<wa-lightbox-item>`                                                |
 | An iframe with zoom controls                                             | `<wa-zoomable-frame>`                                                                    |
 | A user avatar                                                            | `<wa-avatar>`                                                                            |
+| Content colored to match an image it contains (album art, product photo) | `<wa-ambiance>`                                                                          |
 | A chronological list of events (order history, activity feed, changelog) | `<wa-timeline>` with `<wa-timeline-item>`                                                |
 | A simple, static table                                                   | A native `<table>` (Web Awesome's native styles theme it)                                |
 | A sortable, filterable, selectable data table                            | `<wa-data-grid>` **(Pro)**                                                               |
