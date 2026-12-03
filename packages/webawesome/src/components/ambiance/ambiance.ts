@@ -120,7 +120,8 @@ function hasOpaquePixels({ data }: ImageData) {
  * @ssr - `<wa-ambiance>` reads the image in the browser, so the fallback colors show until it hydrates and the image
  *  loads.
  *
- * @slot - The content to color. The first `<img>` inside, at any depth, is the color source.
+ * @slot - The content to color. The first `<img>` inside, at any depth, with the `data-ambiance-source` attribute is the
+ *  color source. Without one, the first `<img>` is.
  *
  * @event wa-load - Emitted each time colors are extracted from the image.
  * @event wa-error - Emitted when the image fails to load or its pixels can't be read.
@@ -183,7 +184,12 @@ export default class WaAmbiance extends WebAwesomeElement {
     super.connectedCallback();
     this.observer ??= new MutationObserver(records => {
       // Setting the source again starts a new load, even when the URL is the same.
-      const reloaded = records.some(record => record.type === 'attributes' && record.target === this.source);
+      const reloaded = records.some(
+        record =>
+          record.type === 'attributes' &&
+          record.attributeName !== 'data-ambiance-source' &&
+          record.target === this.source,
+      );
       if (reloaded) this.finishedSrc = undefined;
       this.checkSource(reloaded);
     });
@@ -191,7 +197,7 @@ export default class WaAmbiance extends WebAwesomeElement {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['src', 'srcset'],
+      attributeFilter: ['src', 'srcset', 'data-ambiance-source'],
     });
     this.checkSource(true);
   }
@@ -202,12 +208,13 @@ export default class WaAmbiance extends WebAwesomeElement {
     this.runId++;
   }
 
-  /** Returns the first image inside, at any depth, skipping images that belong to a nested ambiance. */
+  /**
+   * Returns the first marked image inside, at any depth, or else the first image. Skips images that belong to a nested
+   * ambiance.
+   */
   private findSource() {
-    for (const img of this.querySelectorAll('img')) {
-      if (img.closest('wa-ambiance') === this) return img;
-    }
-    return null;
+    const images = [...this.querySelectorAll('img')].filter(img => img.closest('wa-ambiance') === this);
+    return images.find(img => img.hasAttribute('data-ambiance-source')) ?? images[0] ?? null;
   }
 
   /**

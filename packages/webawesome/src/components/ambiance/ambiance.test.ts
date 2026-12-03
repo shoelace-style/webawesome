@@ -302,6 +302,27 @@ describe('<wa-ambiance>', () => {
           expect(loads).to.equal(1);
           expectColor(inline(el, '--ambiance-1'), BLUE);
         });
+
+        it('should use the image marked with data-ambiance-source', async () => {
+          const el = await fixture<WaAmbiance>(
+            html`<wa-ambiance
+              ><img alt="" class="first" /><img alt="" class="second" data-ambiance-source
+            /></wa-ambiance>`,
+          );
+          const first = el.querySelector<HTMLImageElement>('.first')!;
+          const second = el.querySelector<HTMLImageElement>('.second')!;
+
+          first.src = SOLID_BLUE;
+          await setSource(el, SOLID_YELLOW, second);
+          expectColor(inline(el, '--ambiance-1'), YELLOW);
+
+          // Moving the marker switches the source.
+          const load = nextEvent(el, 'wa-load');
+          second.removeAttribute('data-ambiance-source');
+          first.setAttribute('data-ambiance-source', '');
+          await load;
+          expectColor(inline(el, '--ambiance-1'), BLUE);
+        });
       });
 
       it('should re-extract when the source changes without resetting in between', async () => {

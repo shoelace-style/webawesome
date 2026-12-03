@@ -104,7 +104,7 @@ use-cases:
 </style>
 ```
 
-The component reads its colors from the first `<img>` inside it, even one nested in other elements. Use the `--ambiance-*` custom properties to style anything inside. For a CSS background or another image source, see [Using a Hidden Image](#using-a-hidden-image).
+The component reads its colors from the first `<img>` inside it, even one nested in other elements. To read a different image, add the `data-ambiance-source` attribute to it. Use the `--ambiance-*` custom properties to style anything inside. For a CSS background or another image source, see [Using a Hidden Image](#using-a-hidden-image).
 
 ```html
 <wa-ambiance>
@@ -614,6 +614,50 @@ Each component reads its own image, so one shared rule gives every card in a gri
     .ambiance-grid-meta {
       font-size: var(--wa-font-size-s);
       color: color-mix(in oklab, var(--ambiance-on-darkest) 75%, var(--ambiance-darkest));
+    }
+  }
+</style>
+```
+
+### Choosing the Source Image
+
+When the content has more than one image, add the `data-ambiance-source` attribute to the one the colors should come from. Below, the avatar comes first, but the colors come from the cover image.
+
+```html {.example}
+<wa-ambiance class="ambiance-source">
+  <wa-card>
+    <div class="wa-stack">
+      <div class="wa-cluster wa-gap-xs">
+        <img
+          src="https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=256&h=256&q=80"
+          alt="Avatar of a red fox"
+          crossorigin="anonymous"
+          class="ambiance-source-avatar"
+        />
+        <span>Quick Brown Fox</span>
+      </div>
+      <img
+        src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=400&h=400&q=80"
+        alt="A starry sky over snowy mountains"
+        crossorigin="anonymous"
+        data-ambiance-source
+      />
+    </div>
+  </wa-card>
+</wa-ambiance>
+
+<style>
+  .ambiance-source {
+    --wa-color-surface-default: var(--ambiance-darkest);
+    --wa-color-text-normal: var(--ambiance-on-darkest);
+
+    wa-card {
+      max-inline-size: 24rem;
+    }
+
+    .ambiance-source-avatar {
+      inline-size: 2rem;
+      border-radius: var(--wa-border-radius-circle);
     }
   }
 </style>
