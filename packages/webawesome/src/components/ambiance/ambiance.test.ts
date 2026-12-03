@@ -248,6 +248,27 @@ describe('<wa-ambiance>', () => {
         expect(inline(el, '--ambiance-on-darkest')).to.equal('#ffffff');
       });
 
+      it('should expose the accent, lightest, and darkest colors as properties', async () => {
+        const el = await fixture<WaAmbiance>(html`<wa-ambiance><img alt="" /></wa-ambiance>`);
+        const names = ['accent', 'lightest', 'darkest'] as const;
+
+        for (const name of names) {
+          expect(el[name], name).to.be.null;
+        }
+
+        await setSource(el, BLOCKS);
+        for (const name of names) {
+          expect(el[name]!.color, name).to.equal(inline(el, `--ambiance-${name}`));
+          expect(el[name]!.on, name).to.equal(inline(el, `--ambiance-on-${name}`));
+        }
+
+        el.querySelector('img')!.remove();
+        await waitUntil(() => !el.matches(':state(loaded)'));
+        for (const name of names) {
+          expect(el[name], name).to.be.null;
+        }
+      });
+
       it('should pick the most vivid color that covers at least 2% of the image as the accent', async () => {
         const el = await fixture<WaAmbiance>(html`<wa-ambiance><img alt="" /></wa-ambiance>`);
         await setSource(el, ACCENT_TEST);

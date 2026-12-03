@@ -102,6 +102,11 @@ function mergeSimilar(colors: Color[]) {
   return merged.sort((a, b) => b.proportion - a.proportion);
 }
 
+/** Returns a color as a palette entry. */
+function toEntry(color: Color) {
+  return { color: color.hex(), on: color.textColor, proportion: color.proportion };
+}
+
 /** Whether any pixel is opaque enough to sample. */
 function hasOpaquePixels({ data }: ImageData) {
   for (let i = 3; i < data.length; i += 4) {
@@ -154,6 +159,8 @@ export default class WaAmbiance extends WebAwesomeElement {
   private source: HTMLImageElement | null = null;
   private finishedSrc: string | undefined;
   private colors: { color: string; on: string; proportion: number }[] = [];
+  private named: Record<'accent' | 'lightest' | 'darkest', { color: string; on: string; proportion: number }> | null =
+    null;
   private observer: MutationObserver | undefined;
 
   /**
@@ -168,6 +175,21 @@ export default class WaAmbiance extends WebAwesomeElement {
    */
   get palette(): { color: string; on: string; proportion: number }[] {
     return this.colors.map(entry => ({ ...entry }));
+  }
+
+  /** The accent color, shaped like a palette entry. Null until colors are available. */
+  get accent(): { color: string; on: string; proportion: number } | null {
+    return this.named && { ...this.named.accent };
+  }
+
+  /** The lightest color, shaped like a palette entry. Null until colors are available. */
+  get lightest(): { color: string; on: string; proportion: number } | null {
+    return this.named && { ...this.named.lightest };
+  }
+
+  /** The darkest color, shaped like a palette entry. Null until colors are available. */
+  get darkest(): { color: string; on: string; proportion: number } | null {
+    return this.named && { ...this.named.darkest };
   }
 
   constructor() {
@@ -319,13 +341,16 @@ export default class WaAmbiance extends WebAwesomeElement {
       .sort((a, b) => a.oklch().l - b.oklch().l);
     const top = colors.slice(0, 5);
     const slots = [0, 1, 2, 3, 4].map(index => top[Math.min(index, top.length - 1)]);
+    const lightest = byLightness[byLightness.length - 1];
+    const darkest = byLightness[0];
 
-    [...slots, accent, byLightness[byLightness.length - 1], byLightness[0]].forEach((color, index) => {
+    [...slots, accent, lightest, darkest].forEach((color, index) => {
       this.style.setProperty(`--ambiance-${PROPERTY_NAMES[index]}`, color.hex());
       this.style.setProperty(`--ambiance-on-${PROPERTY_NAMES[index]}`, color.textColor);
     });
 
-    this.colors = top.map(color => ({ color: color.hex(), on: color.textColor, proportion: color.proportion }));
+    this.colors = top.map(toEntry);
+    this.named = { accent: toEntry(accent), lightest: toEntry(lightest), darkest: toEntry(darkest) };
     this.customStates.set('error', false);
     this.customStates.set('loaded', true);
     this.dispatchEvent(new WaLoadEvent());
@@ -338,6 +363,7 @@ export default class WaAmbiance extends WebAwesomeElement {
       this.style.removeProperty(`--ambiance-on-${name}`);
     }
     this.colors = [];
+    this.named = null;
     this.customStates.set('loaded', false);
     this.customStates.set('error', false);
   }

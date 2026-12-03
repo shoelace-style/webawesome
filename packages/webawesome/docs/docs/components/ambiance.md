@@ -797,7 +797,9 @@ The `palette` property holds up to five entries, most common first, and is empty
 | `on`         | Black or white as a hex value, whichever has more contrast with `color` |
 | `proportion` | How much of the image the color covers, from 0 to 1                     |
 
-Read it in a `wa-load` event handler, since the event is emitted each time colors are read. Components inside, such as [icon](/docs/components/icon) and [animated image](/docs/components/animated-image), emit their own `wa-load` and `wa-error` events that bubble up, so check `event.target`.
+The `accent`, `lightest`, and `darkest` properties each hold one entry with the same fields, or `null` when no colors are available. They match the `--ambiance-accent`, `--ambiance-lightest`, and `--ambiance-darkest` custom properties.
+
+Read these properties in a `wa-load` event handler, since the event is emitted each time colors are read. Components inside, such as [icon](/docs/components/icon) and [animated image](/docs/components/animated-image), emit their own `wa-load` and `wa-error` events that bubble up, so check `event.target`.
 
 ```html {.example}
 <div id="ambiance-javascript" class="wa-flank wa-align-items-center">
