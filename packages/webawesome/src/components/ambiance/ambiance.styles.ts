@@ -23,8 +23,8 @@ export default css`
       display: block;
     }
 
-    /* Important so a theme or mode class on the host cannot reset the tint. */
-    :host([tint='brand']:state(loaded)) {
+    /* Important so a theme or mode class on the host cannot reset the brand colors. */
+    :host([recolor='brand']:state(loaded)) {
       --wa-color-brand-fill-quiet: color-mix(
         in oklab,
         var(--wa-color-brand-fill-loud) 10%,

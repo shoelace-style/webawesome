@@ -113,7 +113,7 @@ The component reads its colors from the first `<img>` inside it, even one nested
 </wa-ambiance>
 ```
 
-[Palette Colors](#palette-colors) lists the colors, and [Recoloring Components](#recoloring-components) shows how the `tint` attribute recolors brand components.
+[Palette Colors](#palette-colors) lists the colors, and [Recoloring Components](#recoloring-components) shows how the `recolor` attribute changes brand components.
 
 :::info
 <strong>Add `crossorigin="anonymous"` to images from another origin.</strong><br />
@@ -226,11 +226,11 @@ When several colors are nearly as vivid, the most common one wins. An image with
 
 ### Recoloring Components
 
-Set the `tint` attribute to `brand`, and the brand-colored components inside take their color from the image instead of your theme. That includes brand buttons, badges, callouts, links, focus rings, and form controls.
+Set the `recolor` attribute to `brand`, and the brand-colored components inside take their color from the image instead of your theme. That includes brand buttons, badges, callouts, links, focus rings, and form controls.
 
 ```html {.example}
-<div class="wa-grid ambiance-tint">
-  <wa-ambiance tint="brand">
+<div class="wa-grid ambiance-recolor">
+  <wa-ambiance recolor="brand">
     <wa-card>
       <div slot="media" class="wa-frame:landscape">
         <img
@@ -254,7 +254,7 @@ Set the `tint` attribute to `brand`, and the brand-colored components inside tak
     </wa-card>
   </wa-ambiance>
 
-  <wa-ambiance tint="brand">
+  <wa-ambiance recolor="brand">
     <wa-card>
       <div slot="media" class="wa-frame:landscape">
         <img
@@ -280,7 +280,7 @@ Set the `tint` attribute to `brand`, and the brand-colored components inside tak
 </div>
 
 <style>
-  .ambiance-tint {
+  .ambiance-recolor {
     --min-column-size: 14rem;
 
     wa-card {
@@ -402,12 +402,12 @@ The image below sits in a wrapper, since an `<img>` can't have pseudo-elements. 
 
 ### Colored Surface
 
-To color a whole surface, set the theme's surface and text design tokens to a color and its on-color. Mix the border from the on-color. The quiet brand colors from the `tint` attribute mix from these tokens too, so they match.
+To color a whole surface, set the theme's surface and text design tokens to a color and its on-color. Mix the border from the on-color. The quiet brand colors from the `recolor` attribute mix from these tokens too, so they match.
 
-Below, the card uses the `--ambiance-darkest` and `--ambiance-on-darkest` custom properties, and the `tint` attribute colors the button.
+Below, the card uses the `--ambiance-darkest` and `--ambiance-on-darkest` custom properties, and the `recolor` attribute colors the button.
 
 ```html {.example}
-<wa-ambiance tint="brand" class="ambiance-surface">
+<wa-ambiance recolor="brand" class="ambiance-surface">
   <wa-card>
     <div slot="media" class="wa-frame:landscape">
       <img
@@ -851,7 +851,7 @@ Colors switch at once unless their custom properties are registered. To fade bet
 3. Put the transition inside a `prefers-reduced-motion: no-preference` media query, so colors switch at once for people who turn motion off.
 
 ```html {.example}
-<wa-ambiance tint="brand" id="ambiance-changing" class="wa-stack">
+<wa-ambiance recolor="brand" id="ambiance-changing" class="wa-stack">
   <div class="ambiance-changing-preview">
     <img
       src="https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=400&h=400&q=80"
@@ -951,7 +951,7 @@ A local file doesn't need the `crossorigin` attribute, since an object URL has t
 
 ```html {.example}
 <div id="ambiance-upload" class="wa-stack">
-  <wa-ambiance tint="brand">
+  <wa-ambiance recolor="brand">
     <wa-card>
       <div slot="media" class="wa-frame:landscape">
         <img
@@ -1012,7 +1012,7 @@ To color a [carousel](/docs/components/carousel) by its current slide:
 3. On `wa-slide-change`, copy the current slide's URL to the hidden image.
 
 ```html {.example}
-<wa-ambiance tint="brand" id="ambiance-carousel">
+<wa-ambiance recolor="brand" id="ambiance-carousel">
   <img
     src="https://images.unsplash.com/photo-1590872000386-4348c6393115?auto=format&fit=crop&w=600&q=80"
     alt=""

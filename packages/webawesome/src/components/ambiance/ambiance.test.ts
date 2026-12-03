@@ -632,10 +632,10 @@ describe('<wa-ambiance>', () => {
         });
       });
 
-      describe('tint="brand"', () => {
+      describe('recolor="brand"', () => {
         it('should recolor the brand tokens only while loaded', async () => {
           const el = await fixture<WaAmbiance>(
-            html`<wa-ambiance tint="brand"><img alt="" /><span>Content</span></wa-ambiance>`,
+            html`<wa-ambiance recolor="brand"><img alt="" /><span>Content</span></wa-ambiance>`,
           );
           const child = el.querySelector('span')!;
           const themeValue = computed(el.parentElement!, '--wa-color-brand-fill-loud');
@@ -645,14 +645,14 @@ describe('<wa-ambiance>', () => {
           expectColor(resolvedColor(child, '--wa-color-brand-fill-loud'), inline(el, '--ambiance-accent'));
           expect(resolvedColor(child, '--wa-color-brand-on-loud')).to.equal('#ffffff');
 
-          el.removeAttribute('tint');
+          el.removeAttribute('recolor');
           await el.updateComplete;
           expect(computed(child, '--wa-color-brand-fill-loud')).to.equal(themeValue);
         });
 
         it('should win over a theme class on the host', async () => {
           const el = await fixture<WaAmbiance>(
-            html`<wa-ambiance tint="brand" class="wa-dark"><img alt="" /><span>Content</span></wa-ambiance>`,
+            html`<wa-ambiance recolor="brand" class="wa-dark"><img alt="" /><span>Content</span></wa-ambiance>`,
           );
           const child = el.querySelector('span')!;
           const themeFill = resolvedColor(child, '--wa-color-brand-fill-loud');
@@ -662,7 +662,7 @@ describe('<wa-ambiance>', () => {
 
         it('should keep the loud fill visible and its text readable in light and dark', async () => {
           const el = await fixture<WaAmbiance>(
-            html`<wa-ambiance tint="brand"><img alt="" /><span>Content</span></wa-ambiance>`,
+            html`<wa-ambiance recolor="brand"><img alt="" /><span>Content</span></wa-ambiance>`,
           );
           const child = el.querySelector('span')!;
           const accents = [

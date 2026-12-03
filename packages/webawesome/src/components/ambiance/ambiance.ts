@@ -123,7 +123,7 @@ export default class WaAmbiance extends WebAwesomeElement {
    * Set to `brand` to recolor brand components, focus rings, links, and form controls inside with the image's accent
    * color. Takes effect once colors are available.
    */
-  @property({ reflect: true }) tint?: 'brand';
+  @property({ reflect: true }) recolor?: 'brand';
 
   /**
    * Up to five extracted colors, most common first. Each has `color` and `on` hex strings, where `on` is black or
