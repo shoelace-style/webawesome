@@ -46,6 +46,12 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 
 :::fixed
 
+- Fixed bugs in the pro `<wa-rich-text-editor>` component
+  - Fixed the table menus showing stale items and throwing an error after merging cells, and in tables loaded with merged cells
+  - Fixed Select table throwing an error when a merged cell covered the table's last corner
+  - Fixed `blur` and `change` being emitted, and keyboard focus being lost, when a table menu deleted the table
+  - Fixed the submenu arrow keys not being mirrored in a right-to-left editor
+  - Fixed events from content in the `actions` slot not reaching the page
 - Fixed a bug in `<wa-dialog>`, `<wa-drawer>`, and `<wa-lightbox>` that reset an author-set `scrollbar-gutter` to `auto` while open when the page had no visible scrollbar [issue:2771] [pr:3085]
 - Fixed bugs in `<wa-dropdown>` when opening and closing the menu [issue:2882] [pr:3060]
   - Fixed a stale `wa-after-hide` event when the menu reopened during its hide animation
