@@ -179,8 +179,8 @@ These three custom properties hold colors by role, not by how common they are. E
 | Custom property       | Holds                                                     |
 | --------------------- | --------------------------------------------------------- |
 | `--ambiance-accent`   | The most vivid color that covers at least 2% of the image |
-| `--ambiance-lightest` | The lightest color that covers at least 2% of the image   |
-| `--ambiance-darkest`  | The darkest color that covers at least 2% of the image    |
+| `--ambiance-lightest` | The lightest color that covers at least 1% of the image   |
+| `--ambiance-darkest`  | The darkest color that covers at least 1% of the image    |
 
 The swatches below show each one. The leaves cover less of the image than the white background, but they're the most vivid color, so they're the accent.
 

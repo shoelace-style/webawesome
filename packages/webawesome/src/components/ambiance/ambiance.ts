@@ -9,8 +9,11 @@ import styles from './ambiance.styles.js';
 /** The long side of the downscaled image that gets sampled, in pixels. */
 const SAMPLE_SIZE = 64;
 
-/** Colors covering less of the image than this can't be the accent, lightest, or darkest color. */
+/** Colors covering less of the image than this can't be the accent color. */
 const MIN_PROPORTION = 0.02;
+
+/** Colors covering less of the image than this can't be the lightest or darkest color. */
+const MIN_EXTREME_PROPORTION = 0.01;
 
 /** Each name maps to a --ambiance-[name] and --ambiance-on-[name] custom property pair. */
 const PROPERTY_NAMES = ['1', '2', '3', '4', '5', 'accent', 'lightest', 'darkest'];
@@ -137,9 +140,9 @@ function hasOpaquePixels({ data }: ImageData) {
  * @cssproperty [--ambiance-on-5=var(--wa-color-neutral-on-quiet)] - Black or white, whichever has more contrast with `--ambiance-5`.
  * @cssproperty [--ambiance-accent=var(--wa-color-brand-fill-loud)] - The most vivid color that covers at least 2% of the image.
  * @cssproperty [--ambiance-on-accent=var(--wa-color-brand-on-loud)] - Black or white, whichever has more contrast with `--ambiance-accent`.
- * @cssproperty [--ambiance-lightest=var(--wa-color-neutral-95)] - The lightest color that covers at least 2% of the image.
+ * @cssproperty [--ambiance-lightest=var(--wa-color-neutral-95)] - The lightest color that covers at least 1% of the image.
  * @cssproperty [--ambiance-on-lightest=var(--wa-color-neutral-05)] - Black or white, whichever has more contrast with `--ambiance-lightest`.
- * @cssproperty [--ambiance-darkest=var(--wa-color-neutral-05)] - The darkest color that covers at least 2% of the image.
+ * @cssproperty [--ambiance-darkest=var(--wa-color-neutral-05)] - The darkest color that covers at least 1% of the image.
  * @cssproperty [--ambiance-on-darkest=var(--wa-color-neutral-95)] - Black or white, whichever has more contrast with `--ambiance-darkest`.
  */
 @customElement('wa-ambiance')
@@ -304,7 +307,9 @@ export default class WaAmbiance extends WebAwesomeElement {
     const maxChroma = Math.max(...candidates.map(color => color.oklch().c));
     const vivid = candidates.find(color => color.oklch().c >= maxChroma * ACCENT_TIE_RATIO)!;
     const accent = vivid.oklch().c >= MIN_ACCENT_CHROMA ? vivid : colors[0];
-    const byLightness = [...candidates].sort((a, b) => a.oklch().l - b.oklch().l);
+    const byLightness = colors
+      .filter(color => color.proportion >= MIN_EXTREME_PROPORTION)
+      .sort((a, b) => a.oklch().l - b.oklch().l);
     const top = colors.slice(0, 5);
     const slots = [0, 1, 2, 3, 4].map(index => top[Math.min(index, top.length - 1)]);
 

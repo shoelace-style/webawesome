@@ -14,8 +14,8 @@ const BLUE = '#1e40af';
 const YELLOW = '#ffd600';
 const MAGENTA = '#ff00ff';
 
-/** Draws vertical stripes of the given widths (in pixels) and returns a PNG data URL. */
-function makeImage(stripes: [color: string, width: number][]) {
+/** Draws vertical stripes of the given widths in pixels and one-pixel specks on the top row. Returns a PNG data URL. */
+function makeImage(stripes: [color: string, width: number][], specks: string[] = []) {
   const canvas = document.createElement('canvas');
   canvas.width = stripes.reduce((sum, [, width]) => sum + width, 0);
   canvas.height = 10;
@@ -26,6 +26,10 @@ function makeImage(stripes: [color: string, width: number][]) {
     context.fillRect(x, 0, width, canvas.height);
     x += width;
   }
+  specks.forEach((color, index) => {
+    context.fillStyle = color;
+    context.fillRect(index, 0, 1, 1);
+  });
   return canvas.toDataURL('image/png');
 }
 
@@ -59,13 +63,14 @@ const NEAR_TIE = makeImage([
   [GRAY, 20],
 ]);
 
-// 60px wide. White and black specks cover under 2% each, so they can't be the lightest or darkest color.
-const SPECKS = makeImage([
-  [WHITE, 1],
-  [BLACK, 1],
-  [YELLOW, 20],
-  [BLUE, 38],
-]);
+// 60x10 with one white and one black pixel. Each covers under 1%, so neither can be the lightest or darkest color.
+const SPECKS = makeImage(
+  [
+    [YELLOW, 20],
+    [BLUE, 40],
+  ],
+  [WHITE, BLACK],
+);
 
 // A black and white image. The smaller block has a faint tint, like compression noise.
 const MID_GRAY = '#808080';
