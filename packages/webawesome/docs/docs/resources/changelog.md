@@ -49,6 +49,9 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 
 :::fixed
 
+- Fixed bugs in `<wa-scroller>`
+  - Fixed the focus ring being hidden when tabbing into the scrollable region [issue:3118]
+  - Fixed <kbd>Home</kbd> and <kbd>End</kbd> being blocked in inputs and other controls inside the scroller
 - Fixed bugs in the pro `<wa-rich-text-editor>` component
   - Fixed the table menus showing stale items and throwing an error after merging cells, and in tables loaded with merged cells
   - Fixed Select table throwing an error when a merged cell covered the table's last corner

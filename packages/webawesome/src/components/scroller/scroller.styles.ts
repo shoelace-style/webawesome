@@ -16,6 +16,12 @@ export default css`
     isolation: isolate;
   }
 
+  /* The host clips its content, so the focus ring is drawn on the host */
+  :host(:state(focus-visible)) {
+    outline: var(--wa-focus-ring);
+    outline-offset: var(--wa-focus-ring-offset);
+  }
+
   :host([orientation='vertical']) {
     display: flex;
     flex-direction: column;
@@ -33,11 +39,6 @@ export default css`
 
     &:focus {
       outline: none;
-    }
-
-    &:focus-visible {
-      outline: var(--wa-focus-ring);
-      outline-offset: var(--wa-focus-ring-offset);
     }
   }
 

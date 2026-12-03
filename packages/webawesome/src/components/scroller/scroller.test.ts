@@ -1,4 +1,5 @@
-import { aTimeout, expect } from '@open-wc/testing';
+import { aTimeout, expect, waitUntil } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import { html } from 'lit';
 import { fixtures } from '../../internal/test/fixture.js';
 import type WaScroller from './scroller.js';
@@ -124,6 +125,48 @@ describe('<wa-scroller>', () => {
 
           const content = el.shadowRoot!.querySelector('#content')!;
           expect(content).to.have.attribute('tabindex', '-1');
+        });
+      });
+
+      describe('focus', () => {
+        it('should show a focus ring on the host when the content receives keyboard focus', async () => {
+          const el = await fixture<HTMLDivElement>(html`
+            <div>
+              <button>Start</button>
+              <wa-scroller style="width: 100px;"><div style="width: 500px;">Content</div></wa-scroller>
+            </div>
+          `).then(div => div.querySelector('wa-scroller')!);
+
+          await waitUntil(() => el.content.tabIndex === 0);
+
+          el.parentElement!.querySelector('button')!.focus();
+          await sendKeys({ press: 'Tab' });
+
+          expect(el.shadowRoot!.activeElement).to.equal(el.content);
+          expect(el.matches(':state(focus-visible)')).to.be.true;
+          expect(getComputedStyle(el).outlineStyle).to.not.equal('none');
+
+          el.content.blur();
+
+          expect(el.matches(':state(focus-visible)')).to.be.false;
+          expect(getComputedStyle(el).outlineStyle).to.equal('none');
+        });
+      });
+
+      describe('keyboard', () => {
+        it('should not handle Home and End when pressed in slotted content', async () => {
+          const el = await fixture<WaScroller>(html`
+            <wa-scroller style="width: 100px;"><input style="width: 500px;" value="text" /></wa-scroller>
+          `);
+          const events: KeyboardEvent[] = [];
+
+          el.addEventListener('keydown', event => events.push(event));
+          el.querySelector('input')!.focus();
+          await sendKeys({ press: 'End' });
+          await sendKeys({ press: 'Home' });
+
+          expect(events).to.have.length(2);
+          expect(events.some(event => event.defaultPrevented)).to.be.false;
         });
       });
 
