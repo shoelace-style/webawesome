@@ -39,13 +39,25 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 - Added parts for `body` and `player` on the `<wa-video>` component to allow more control over styling.
 - Added the experimental `<wa-timeline>` component for showing a chronological list of events, such as an order history, activity feed, or changelog, in a column or a row [pr:2933] [pr:3057]
   - Added `<wa-timeline-item>` for the entries it shows
+- Added the experimental `<wa-ambiance>` component for coloring content to match an image, with a `recolor` attribute that gives the brand components inside the image's colors [pr:3111]
 - Added the `without-fragment` attribute to `<wa-include>` to include the whole file when `src` has a hash, as it did before 3.11.0 [issue:2875] [pr:3054]
+- Added a `table-actions` slot to `<wa-rich-text-editor>` for adding items to the table options menu, with a `wa-select` event when one is chosen [issue:3100]
+- Added the `table-select-row`, `table-select-column`, and `table-reset-column-widths` commands to `<wa-rich-text-editor>` and its table options menu [issue:3100]
 - Added guidance for loading Web Awesome in sandboxed environments, such as Claude.ai artifacts, to the installation docs, the agent skills, and `llms.txt` [issue:2418] [pr:3087]
 
 :::
 
 :::fixed
 
+- Fixed bugs in `<wa-scroller>`
+  - Fixed the focus ring being hidden when tabbing into the scrollable region [issue:3118]
+  - Fixed <kbd>Home</kbd> and <kbd>End</kbd> being handled by the scroller when focus is on content inside it, such as an input or a link
+- Fixed bugs in the pro `<wa-rich-text-editor>` component
+  - Fixed the table menus showing stale items and throwing an error after merging cells, and in tables loaded with merged cells
+  - Fixed Select table throwing an error when a merged cell covered the table's last corner
+  - Fixed `blur` and `change` being emitted, and keyboard focus being lost, when a table menu deleted the table
+  - Fixed the submenu arrow keys not being mirrored in a right-to-left editor
+  - Fixed events from content in the `actions` slot not reaching the page
 - Fixed a bug in `<wa-dialog>`, `<wa-drawer>`, and `<wa-lightbox>` that reset an author-set `scrollbar-gutter` to `auto` while open when the page had no visible scrollbar [issue:2771] [pr:3085]
 - Fixed bugs in `<wa-dropdown>` when opening and closing the menu [issue:2882] [pr:3060]
   - Fixed a stale `wa-after-hide` event when the menu reopened during its hide animation
