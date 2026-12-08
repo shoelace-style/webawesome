@@ -3,19 +3,18 @@ import chalk from 'chalk';
 import { execSync } from 'child_process';
 import { deleteAsync } from 'del';
 import esbuild from 'esbuild';
-import { replace } from 'esbuild-plugin-replace';
 import { mkdir, readFile } from 'fs/promises';
 import getPort, { portNumbers } from 'get-port';
-import { globby } from 'globby';
 import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
 import * as path from 'node:path';
-import { dirname, extname, join, posix, relative } from 'node:path';
+import { dirname, extname, join, relative } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import open from 'open';
 import ora from 'ora';
 import copy from 'recursive-copy';
+import { createBundleConfigs } from './bundle-config.js';
 import { generateDocs } from './docs.js';
 import { SimulateWebAwesomeApp } from './eleventy/utils/simulate-webawesome-app.js';
 import { generateLlmsTxtFile } from './llms.js';
@@ -27,7 +26,6 @@ import cookieParser from 'cookie-parser';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 let litRenderString = str => str;
 
-const currentYear = new Date().getFullYear();
 const spinner = ora();
 let buildContexts = {
   bundledContext: {},
@@ -283,56 +281,13 @@ export async function build(options = {}) {
   async function generateBundle() {
     spinner.start('Bundling with esbuild');
 
-    const rootDir = process.env.ROOT_DIR || '.';
-    // Bundled config
-    const config = {
+    const { bundled: config, unbundled: unbundledConfig } = await createBundleConfigs({
+      rootDir: process.env.ROOT_DIR || '.',
+      cdnDir: getCdnDir(),
+      distDir: getDistDir(),
+      version,
       conditions: isDeveloping ? ['development'] : [],
-      format: 'esm',
-      target: 'es2020',
-      entryPoints: [
-        //
-        // IMPORTANT: Entry points MUST be mapped in package.json => exports
-        //
-        // Utilities
-        join(rootDir, 'src/webawesome.ts'),
-        // Autoloader + utilities
-        join(rootDir, 'src/webawesome.loader.ts'),
-        join(rootDir, 'src/webawesome.ssr-loader.ts'),
-        // Individual components
-        ...(await globby(posix.join(rootDir, 'src/components/**/!(*.(style|test)).ts'))),
-        // Translations
-        ...(await globby(posix.join(rootDir, 'src/translations/**/!(*.test).ts'))),
-        // Utilities
-        ...(await globby(posix.join(rootDir, 'src/utilities/**/!(*.test).ts'))),
-        // Events
-        ...(await globby(posix.join(rootDir, 'src/events/**/!(*.test).ts'))),
-        // TODO: Should `src/internal` be included?
-        ...(await globby(posix.join(rootDir, 'src/ssr/**/!(*.test).ts'))),
-        // React wrappers
-        ...(await globby(posix.join(rootDir, 'src/react/**/*.ts'))),
-      ],
-      outdir: getCdnDir(),
-      chunkNames: 'chunks/[name].[hash]',
-      define: {
-        'process.env.NODE_ENV': '"production"', // required by Floating UI
-      },
-      bundle: true,
-      splitting: true,
-      minify: false,
-      banner: {
-        js: `/*! Copyright ${currentYear} Fonticons, Inc. - https://webawesome.com/license */`,
-      },
-      plugins: [replace({ __WEBAWESOME_VERSION__: version })],
-    };
-
-    const unbundledConfig = {
-      ...config,
-      splitting: true,
-      treeShaking: true,
-      // Don't inline libraries like Lit etc.
-      packages: 'external',
-      outdir: getDistDir(),
-    };
+    });
 
     try {
       if (isDeveloping) {

@@ -467,8 +467,12 @@ export default async function (eleventyConfig) {
   //   // Run Prettier on each file (prod only because it can be slow)
   //   eleventyConfig.addPlugin(formatCodePlugin());
   // }
+  // The app's dev server renders single pages on request (docs-dev.js) and does site-wide work like this at startup
+  // instead of after every pass.
+  const isOnDemand = process.env.WEBAWESOME_DOCS_ON_DEMAND === 'true';
+
   eleventyConfig.on('eleventy.after', async () => {
-    if (process.env.SKIP_SLOW_STEPS === 'true') {
+    if (process.env.SKIP_SLOW_STEPS === 'true' || isOnDemand) {
       return;
     }
 
@@ -481,6 +485,11 @@ export default async function (eleventyConfig) {
 
   // This needs to happen in "eleventy.after" otherwise incremental builds never update.
   eleventyConfig.on('eleventy.after', function () {
+    // The app's dev server mirrors each changed asset into the site directory itself.
+    if (isOnDemand) {
+      return;
+    }
+
     const baseDir = process.env.BASE_DIR || 'docs';
     let assetsDir = path.join(baseDir, 'assets');
     const siteAssetsDir = path.join(eleventyConfig.directories.output, 'assets');
