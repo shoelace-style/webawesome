@@ -1,3 +1,5 @@
+// Transitional copy of packages/scripts/eleventy/utils/manifest.js. webawesome-app loads this file from a copy inside
+// its _bundle_, where a re-export cannot resolve. Remove once it imports @webawesome/scripts.
 import { readFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';

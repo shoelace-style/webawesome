@@ -1,6 +1,6 @@
 # Doc transformers
 
-Build-time HTML transforms that run on every rendered Eleventy page. Each module exports a factory that returns a function `(doc) => void`, which mutates the parsed HTML document in place. They're registered as a single `doc-transforms` Eleventy transform in [`../.eleventy.js`](../.eleventy.js).
+Build-time HTML transforms that run on every rendered Eleventy page. Each module exports a factory that returns a function `(doc) => void`, which mutates the parsed HTML document in place. They're registered as a single `doc-transforms` Eleventy transform in [`../config.js`](../config.js).
 
 ## Pipeline
 
@@ -58,6 +58,6 @@ Skip a whole region:
 ## Adding a transformer
 
 1. Create the file in this folder. Export a factory: `export function myTransformer(options) { return function (doc) { /* ... */ }; }`.
-2. Import and add to the `transformers` array in [`../.eleventy.js`](../.eleventy.js).
+2. Import and add to the `transformers` array in [`../config.js`](../config.js).
 3. If the transformer scans content for replacement, support a `data-no-*` opt-out via `closest()` and document it in the table above.
 4. Use the existing transformers as a reference for `node-html-parser` patterns (`querySelectorAll`, `closest`, `insertAdjacentHTML`, `replaceWith`).
