@@ -35,6 +35,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 
 :::added
 
+- Added version 3.1.0 of the [official Web Awesome Figma Design Kit](/docs/resources/figma)
 - Added a `--aspect-ratio` CSS variable to `<wa-video>` for easier customization of its aspect ratio.
 - Added parts for `body` and `player` on the `<wa-video>` component to allow more control over styling.
 - Added the experimental `<wa-timeline>` component for showing a chronological list of events, such as an order history, activity feed, or changelog, in a column or a row [pr:2933] [pr:3057]
