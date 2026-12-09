@@ -64,8 +64,8 @@ allDefined().then(() => {
     sessionStorage.removeItem(key);
   }
 
-  // The browser aims fragment navigation at the pre-upgrade layout, which is taller than the
-  // settled one, so a deep link lands well past its target.
+  // The browser aims fragment navigation at the pre-upgrade layout. Content above the target
+  // changes height as components render, so a deep link misses in either direction.
   const id = location.hash.slice(1);
   const isScrollAlreadyRestored = didRestoreScroll || navigationType === 'back_forward';
 
