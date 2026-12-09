@@ -26,14 +26,10 @@ document.addEventListener('click', event => {
   // Only handle smooth scroll if there's a hash and the link points to the current page
   if (id && link.pathname === window.location.pathname) {
     const target = document.getElementById(id);
-    const headerHeight = document.querySelector('wa-page > header').clientHeight;
 
     if (target) {
       event.preventDefault();
-      window.scroll({
-        top: target.offsetTop - headerHeight,
-        behavior: 'smooth',
-      });
+      target.scrollIntoView({ behavior: 'smooth' });
 
       history.replaceState(history.state, '', `#${id}`);
     }
@@ -56,10 +52,28 @@ allDefined().then(() => {
   const scrollY = sessionStorage.getItem(key);
 
   // Only restore when reloading, otherwise clear it
-  if (navigationType === 'reload' && scrollY) {
+  const didRestoreScroll = navigationType === 'reload' && scrollY;
+
+  if (didRestoreScroll) {
     window.scrollTo(0, scrollY);
   } else {
     sessionStorage.removeItem(key);
+  }
+
+  // The browser aims fragment navigation at the pre-upgrade layout. Content above the target
+  // changes height as components render, so a deep link misses in either direction.
+  const id = location.hash.slice(1);
+  const isScrollAlreadyRestored = didRestoreScroll || navigationType === 'back_forward';
+
+  if (id && !isScrollAlreadyRestored) {
+    // allDefined() covers definition plus a frame, not each element's own render.
+    const upgraded = [...document.querySelectorAll('*')].filter(el => el.updateComplete);
+
+    Promise.allSettled(upgraded.map(el => el.updateComplete))
+      .then(() => new Promise(requestAnimationFrame))
+      .then(() => {
+        document.getElementById(id)?.scrollIntoView();
+      });
   }
 
   // After restoring, keep tabs on the page's scroll position for next reload
