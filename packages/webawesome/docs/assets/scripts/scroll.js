@@ -26,7 +26,7 @@ document.addEventListener('click', event => {
   // Only handle smooth scroll if there's a hash and the link points to the current page
   if (id && link.pathname === window.location.pathname) {
     const target = document.getElementById(id);
-    const headerHeight = document.querySelector('wa-page > header').clientHeight;
+    const headerHeight = document.querySelector('wa-page > header')?.clientHeight ?? 0;
 
     if (target) {
       event.preventDefault();
@@ -77,7 +77,7 @@ allDefined().then(() => {
       .then(() => new Promise(requestAnimationFrame))
       .then(() => {
         const target = document.getElementById(id);
-        const headerHeight = document.querySelector('wa-page > header').clientHeight;
+        const headerHeight = document.querySelector('wa-page > header')?.clientHeight ?? 0;
 
         if (target) {
           window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - headerHeight);
