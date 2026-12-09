@@ -1,5 +1,5 @@
 import { createColor, getPaletteSync, type Color } from 'colorthief';
-import { html, isServer } from 'lit';
+import { html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { WaErrorEvent } from '../../events/error.js';
 import { WaLoadEvent } from '../../events/load.js';
@@ -195,7 +195,7 @@ export default class WaAmbiance extends WebAwesomeElement {
   constructor() {
     super();
 
-    if (!isServer) {
+    if ('addEventListener' in this) {
       // Load and error don't bubble, so listen in the capture phase.
       this.addEventListener('load', this.handleImageLoad, true);
       this.addEventListener('error', this.handleImageError, true);
@@ -204,24 +204,27 @@ export default class WaAmbiance extends WebAwesomeElement {
 
   connectedCallback() {
     super.connectedCallback();
-    this.observer ??= new MutationObserver(records => {
-      // Setting the source again starts a new load, even when the URL is the same.
-      const reloaded = records.some(
-        record =>
-          record.type === 'attributes' &&
-          record.attributeName !== 'data-ambiance-source' &&
-          record.target === this.source,
-      );
-      if (reloaded) this.finishedSrc = undefined;
-      this.checkSource(reloaded);
-    });
-    this.observer.observe(this, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['src', 'srcset', 'data-ambiance-source'],
-    });
-    this.checkSource(true);
+    if (typeof MutationObserver !== 'undefined') {
+      this.observer ??= new MutationObserver(records => {
+        // Setting the source again starts a new load, even when the URL is the same.
+        const reloaded = records.some(
+          record =>
+            record.type === 'attributes' &&
+            record.attributeName !== 'data-ambiance-source' &&
+            record.target === this.source,
+        );
+        if (reloaded) this.finishedSrc = undefined;
+        this.checkSource(reloaded);
+      });
+      this.observer.observe(this, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['src', 'srcset', 'data-ambiance-source'],
+      });
+
+      this.checkSource(true);
+    }
   }
 
   disconnectedCallback() {
