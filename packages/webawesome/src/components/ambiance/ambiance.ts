@@ -1,5 +1,5 @@
 import { createColor, getPaletteSync, type Color } from 'colorthief';
-import { html, isServer } from 'lit';
+import { html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { WaErrorEvent } from '../../events/error.js';
 import { WaLoadEvent } from '../../events/load.js';
@@ -195,7 +195,7 @@ export default class WaAmbiance extends WebAwesomeElement {
   constructor() {
     super();
 
-    if (!isServer) {
+    if ('addEventListener' in this) {
       // Load and error don't bubble, so listen in the capture phase.
       this.addEventListener('load', this.handleImageLoad, true);
       this.addEventListener('error', this.handleImageError, true);
