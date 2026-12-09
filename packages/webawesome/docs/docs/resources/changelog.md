@@ -49,6 +49,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 
 :::fixed
 
+- Fixed an issue in `<wa-button>` when a `<wa-badge>` was slotted in, it would not properly be contained in Safari. [issue:3113] [pr:3114]
 - Fixed a bug in `<wa-color-picker>` that allowed the color to change after the picker was disabled while open [issue:3017] [pr:3018]
 - Fixed a bug in `<wa-color-picker>` where the `open` attribute didn't open the picker on first render [pr:3065]
 - Fixed a bug in `<wa-color-picker>` where dragging the hue slider emitted an `input` event that didn't bubble [pr:3062]

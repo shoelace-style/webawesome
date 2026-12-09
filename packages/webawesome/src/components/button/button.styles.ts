@@ -2,6 +2,22 @@ import { css } from 'lit';
 
 export default css`
   @layer wa-component {
+    /* Apply relative positioning only when needed to position wa-badge
+     * This avoids creating a new stacking context for every button
+     */
+
+    /*
+     * This rule needs to be before
+     * :host {
+         &:has(wa-badge) { position: relative; }
+       }
+     * Or else Safari breaks due to some unknown issue with Safari's CSS handling.
+     * https://github.com/shoelace-style/webawesome/issues/3113
+     */
+    :host(:has(wa-badge)) {
+      position: relative;
+    }
+
     :host {
       display: inline-block;
 
@@ -11,12 +27,6 @@ export default css`
       &:has(wa-badge) {
         position: relative;
       }
-    }
-
-    /* Apply relative positioning only when needed to position wa-badge
-     * This avoids creating a new stacking context for every button */
-    :host(:has(wa-badge)) {
-      position: relative;
     }
   }
 
