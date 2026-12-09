@@ -36,6 +36,13 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
   <small><time datetime="2026-12-09">December 9th, 2026</time></small>
 -->
 
+:::fixed
+
+- Fixed an issue with `<wa-ambiance>` and SSR. [pr:3127]
+
+:::
+
+
 ## 3.16.0
 
 <!-- summary: 3.16 adds 3 new components: ambiance, timeline, timeline-item, as well as a slew of bug fixes and features across many components including rich-text-editor, color-picker, copy-button, and many others. -->
