@@ -12,7 +12,7 @@ export default css`
     --banner-height: 0px;
     --header-height: 0px;
     --subheader-height: 0px;
-    --scroll-margin-top: calc(var(--header-height, 0px) + var(--subheader-height, 0px) + 0.5em);
+    --scroll-margin-top: calc(var(--banner-top) + var(--header-top) + var(--subheader-top) + 0.5em);
 
     --banner-top: var(--banner-height);
     --header-top: var(--header-height);
