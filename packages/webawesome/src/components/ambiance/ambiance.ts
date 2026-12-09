@@ -204,24 +204,27 @@ export default class WaAmbiance extends WebAwesomeElement {
 
   connectedCallback() {
     super.connectedCallback();
-    this.observer ??= new MutationObserver(records => {
-      // Setting the source again starts a new load, even when the URL is the same.
-      const reloaded = records.some(
-        record =>
-          record.type === 'attributes' &&
-          record.attributeName !== 'data-ambiance-source' &&
-          record.target === this.source,
-      );
-      if (reloaded) this.finishedSrc = undefined;
-      this.checkSource(reloaded);
-    });
-    this.observer.observe(this, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['src', 'srcset', 'data-ambiance-source'],
-    });
-    this.checkSource(true);
+    if (typeof MutationObserver !== 'undefined') {
+      this.observer ??= new MutationObserver(records => {
+        // Setting the source again starts a new load, even when the URL is the same.
+        const reloaded = records.some(
+          record =>
+            record.type === 'attributes' &&
+            record.attributeName !== 'data-ambiance-source' &&
+            record.target === this.source,
+        );
+        if (reloaded) this.finishedSrc = undefined;
+        this.checkSource(reloaded);
+      });
+      this.observer.observe(this, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['src', 'srcset', 'data-ambiance-source'],
+      });
+
+      this.checkSource(true);
+    }
   }
 
   disconnectedCallback() {
