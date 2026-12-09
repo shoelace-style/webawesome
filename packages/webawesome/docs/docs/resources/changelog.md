@@ -84,6 +84,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 - Fixed a bug in `<wa-number-ticker>` where it didn't work with server-side rendering that calls `connectedCallback` [pr:3040]
 - Fixed a bug in `<wa-otp-input>` where a `value` set as a property before the first render was discarded [issue:3092] [pr:3094]
 - Fixed a bug in `<wa-otp-input>` where reporting validity didn't focus the field in Firefox and Safari [pr:3108]
+- Fixed a bug in `<wa-page>` where in-page links left a gap for a header or subheader with `disable-sticky` set, and landed under a sticky banner [pr:3125]
 - Fixed a bug in `<wa-radio-group>` where arrow keys and [[Space]] were taken from buttons, links, and fields placed inside the group [issue:2892] [pr:2893]
 - Fixed bugs in `<wa-rich-text-editor>`
   - Fixed the table menus showing stale items and throwing an error after merging cells, and in tables loaded with merged cells
