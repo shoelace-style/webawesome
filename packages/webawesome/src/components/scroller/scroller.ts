@@ -16,6 +16,8 @@ import styles from './scroller.styles.js';
  * @cssproperty [--shadow-color=var(--wa-color-surface-default)] - The base color of the shadow.
  * @cssproperty [--shadow-size=2rem] - The size of the shadow.
  *
+ * @cssstate focus-visible - Applied when the scrollable region has keyboard focus.
+ *
  * @csspart content - The container that wraps the slotted content.
  * @csspart start-shadow - The scroll shadow shown at the start edge when more content is available, unless `without-shadow` is set.
  * @csspart end-shadow - The scroll shadow shown at the end edge when more content is available, unless `without-shadow` is set.
@@ -53,9 +55,22 @@ export default class WaScroller extends WebAwesomeElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.resizeObserver?.disconnect();
+
+    // Removing a focused element doesn't fire blur in every browser
+    this.customStates.set('focus-visible', false);
+  }
+
+  private handleFocusChange() {
+    this.customStates.set('focus-visible', this.content.matches(':focus-visible'));
   }
 
   private handleKeyDown(event: KeyboardEvent) {
+    // Keys pressed in slotted content belong to that content
+    if (event.target !== this.content) return;
+
+    // A key press can turn mouse focus into keyboard focus
+    this.handleFocusChange();
+
     if (event.key === 'Home') {
       event.preventDefault();
       this.content.scrollTo({
@@ -129,6 +144,8 @@ export default class WaScroller extends WebAwesomeElement {
         role="region"
         aria-label=${this.localize.term('scrollableRegion')}
         tabindex=${this.canScroll ? '0' : '-1'}
+        @focus=${this.handleFocusChange}
+        @blur=${this.handleFocusChange}
         @keydown=${this.handleKeyDown}
         @scroll=${this.updateScroll}
       >

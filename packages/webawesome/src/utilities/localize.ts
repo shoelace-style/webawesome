@@ -220,6 +220,7 @@ export interface Translation extends DefaultTranslation {
   remove: string;
   removeLink: string;
   resetColumns: string;
+  resetColumnWidths: string;
   resize: string;
   resizeColumn: string;
   row: string;
@@ -235,6 +236,7 @@ export interface Translation extends DefaultTranslation {
   selectAColorFromTheScreen: string;
   selectAllRows: string;
   selectCell: string;
+  selectColumn: string;
   selected: string;
   selectedDateLabel: (date: string) => string;
   selectedRangeLabel: (range: string) => string;

@@ -109,6 +109,26 @@ describe('<wa-otp-input>', () => {
           el.value = '123456';
           expect(el.value).to.equal('1234');
         });
+
+        // https://github.com/shoelace-style/webawesome/issues/3092
+        it('should keep a value set as a property before the first render', async () => {
+          const container = await fixture<HTMLDivElement>(html`<div></div>`);
+          const el = document.createElement('wa-otp-input');
+          el.value = '271828';
+          container.append(el);
+          await el.updateComplete;
+          expect(el.value).to.equal('271828');
+        });
+
+        it('should normalize a value set before the first render with the initial length', async () => {
+          const container = await fixture<HTMLDivElement>(html`<div></div>`);
+          const el = document.createElement('wa-otp-input');
+          el.value = '12345678';
+          el.length = 8;
+          container.append(el);
+          await el.updateComplete;
+          expect(el.value).to.equal('12345678');
+        });
       });
 
       describe('format', () => {
@@ -337,6 +357,30 @@ describe('<wa-otp-input>', () => {
           el.value = '123456';
           await el.updateComplete;
           expect(el.checkValidity()).to.equal(true);
+        });
+
+        it('should focus the hidden input when reportValidity() is called', async () => {
+          const form = await fixture<HTMLFormElement>(html`
+            <form><button type="button">Before</button><wa-otp-input required></wa-otp-input></form>
+          `);
+          const el = form.querySelector<WaOtpInput>('wa-otp-input')!;
+          form.querySelector('button')!.focus();
+
+          expect(el.reportValidity()).to.equal(false);
+          await waitUntil(() => document.activeElement === el);
+          expect(el.shadowRoot!.activeElement).to.equal(el.input);
+        });
+
+        it('should focus the hidden input when the form reports validity', async () => {
+          const form = await fixture<HTMLFormElement>(html`
+            <form><button type="button">Before</button><wa-otp-input required></wa-otp-input></form>
+          `);
+          const el = form.querySelector<WaOtpInput>('wa-otp-input')!;
+          form.querySelector('button')!.focus();
+
+          expect(form.reportValidity()).to.equal(false);
+          await waitUntil(() => document.activeElement === el);
+          expect(el.shadowRoot!.activeElement).to.equal(el.input);
         });
       });
 

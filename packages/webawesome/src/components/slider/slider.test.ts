@@ -192,6 +192,107 @@ describe('<wa-slider>', () => {
         });
       });
 
+      // Like a native range input, the highest value is the last step at or below max
+      describe('when max is not on the step grid', () => {
+        for (const key of ['End', 'ArrowRight', 'ArrowUp', 'PageUp']) {
+          it(`should stop at the last step with ${key}`, async () => {
+            const el = await fixture<WaSlider>(html`<wa-slider min="0" max="10" step="3" value="9"></wa-slider>`);
+            el.focus();
+            await sendKeys({ press: key });
+            await el.updateComplete;
+            expect(el.value).to.equal(9);
+            expect(el.checkValidity()).to.be.true;
+          });
+        }
+
+        it('should stop at the last step when stepUp() is called', async () => {
+          const el = await fixture<WaSlider>(html`<wa-slider min="0" max="10" step="3" value="9"></wa-slider>`);
+          el.stepUp();
+          await el.updateComplete;
+          expect(el.value).to.equal(9);
+        });
+
+        it('should stop at the last step when clicking the end of the track', async () => {
+          const el = await fixture<WaSlider>(html`<wa-slider min="0" max="11" step="3" value="0"></wa-slider>`);
+          await clickOnElement(el.shadowRoot!.querySelector('[part~="track"]')!, 'right');
+          await el.updateComplete;
+          expect(el.value).to.equal(9);
+          expect(el.checkValidity()).to.be.true;
+        });
+
+        it('should clamp an out-of-range value to the last step', async () => {
+          const el = await fixture<WaSlider>(html`<wa-slider min="0" max="10" step="3" value="200"></wa-slider>`);
+          expect(el.value).to.equal(9);
+          expect(el.checkValidity()).to.be.true;
+        });
+
+        it('should stop at the last step when the grid is offset from a step of 1', async () => {
+          const el = await fixture<WaSlider>(html`<wa-slider min="0.5" max="10" step="1" value="0.5"></wa-slider>`);
+          el.focus();
+          await sendKeys({ press: 'End' });
+          await el.updateComplete;
+          expect(el.value).to.equal(9.5);
+        });
+
+        it('should still reach an on-grid max with a fractional step', async () => {
+          const el = await fixture<WaSlider>(html`<wa-slider min="0" max="0.3" step="0.1" value="0"></wa-slider>`);
+          el.focus();
+          await sendKeys({ press: 'End' });
+          await el.updateComplete;
+          expect(el.value).to.equal(0.3);
+
+          el.min = 0.5;
+          el.max = 2;
+          await el.updateComplete;
+          await sendKeys({ press: 'End' });
+          await el.updateComplete;
+          expect(el.value).to.equal(2);
+        });
+
+        it('should clamp to the last step when step changes', async () => {
+          const form = await fixture<HTMLFormElement>(
+            html`<form><wa-slider name="a" min="0" max="10" step="1" value="10"></wa-slider></form>`,
+          );
+          const slider = form.querySelector('wa-slider')!;
+          slider.step = 3;
+          await slider.updateComplete;
+          expect(slider.value).to.equal(9);
+          expect(new FormData(form).get('a')).to.equal('9');
+          expect(slider.checkValidity()).to.be.true;
+        });
+
+        it('should be valid on load as a range slider without values', async () => {
+          const form = await fixture<HTMLFormElement>(
+            html`<form><wa-slider range name="a" min="0" max="10" step="3"></wa-slider></form>`,
+          );
+          const slider = form.querySelector('wa-slider')!;
+          expect(slider.maxValue).to.equal(9);
+          expect(new FormData(form).getAll('a')).to.deep.equal(['0', '9']);
+          expect(form.checkValidity()).to.be.true;
+        });
+
+        it('should stop the max thumb at the last step with End', async () => {
+          const el = await fixture<WaSlider>(
+            html`<wa-slider range min="0" max="10" step="3" min-value="0" max-value="6"></wa-slider>`,
+          );
+          el.shadowRoot!.querySelector<HTMLElement>('#thumb-max')!.focus();
+          await sendKeys({ press: 'End' });
+          await el.updateComplete;
+          expect(el.maxValue).to.equal(9);
+          expect(el.checkValidity()).to.be.true;
+        });
+
+        it('should keep both range values within the last step when max shrinks', async () => {
+          const el = await fixture<WaSlider>(
+            html`<wa-slider range min="0" max="100" step="3" min-value="60" max-value="90"></wa-slider>`,
+          );
+          el.max = 10;
+          await el.updateComplete;
+          expect([el.minValue, el.maxValue]).to.deep.equal([9, 9]);
+          expect(el.checkValidity()).to.be.true;
+        });
+      });
+
       describe('form integration', () => {
         it('should serialize its name and value with FormData', async () => {
           const form = await fixture<HTMLFormElement>(html`<form><wa-slider name="a" value="1"></wa-slider></form>`);
@@ -280,6 +381,34 @@ describe('<wa-slider>', () => {
           await input.updateComplete;
 
           expect(input.value).to.equal(0);
+        });
+
+        it('should submit the default value after a reset', async () => {
+          const form = await fixture<HTMLFormElement>(html`<form><wa-slider name="a" value="4"></wa-slider></form>`);
+          const slider = form.querySelector('wa-slider')!;
+
+          slider.value = 8;
+          await slider.updateComplete;
+          form.reset();
+          await slider.updateComplete;
+
+          expect(slider.value).to.equal(4);
+          expect(new FormData(form).get('a')).to.equal('4');
+        });
+
+        it('should submit the clamped value when min or max changes', async () => {
+          const form = await fixture<HTMLFormElement>(html`<form><wa-slider name="a" value="5"></wa-slider></form>`);
+          const slider = form.querySelector('wa-slider')!;
+
+          slider.max = 4;
+          await slider.updateComplete;
+          expect(new FormData(form).get('a')).to.equal('4');
+
+          slider.max = 10;
+          slider.min = 6;
+          await slider.updateComplete;
+          expect(slider.value).to.equal(6);
+          expect(new FormData(form).get('a')).to.equal('6');
         });
       });
 

@@ -35,74 +35,102 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 
 :::added
 
-- Added a `--aspect-ratio` CSS variable to `<wa-video>` for easier customization of its aspect ratio.
-- Added parts for `body` and `player` on the `<wa-video>` component to allow more control over styling.
-- Added the experimental `<wa-timeline>` component for showing a chronological list of events, such as an order history, activity feed, or changelog, in a column or a row [pr:2933] [pr:3057]
+- Added the experimental `<wa-ambiance>` component for coloring content to match an image, with a `recolor` attribute that applies the image's colors to the brand components inside it [pr:3111]
+- Added the experimental `<wa-timeline>` component for showing events in order, such as an order history or activity feed, in a column or a row [pr:2933] [pr:3057]
   - Added `<wa-timeline-item>` for the entries it shows
 - Added the `without-fragment` attribute to `<wa-include>` to include the whole file when `src` has a hash, as it did before 3.11.0 [issue:2875] [pr:3054]
+- Added a `table-actions` slot to `<wa-rich-text-editor>` for adding items to the table options menu, with a `wa-select` event when one is chosen [issue:3100]
+- Added the `table-select-row`, `table-select-column`, and `table-reset-column-widths` commands to `<wa-rich-text-editor>` and its table options menu [issue:3100]
+- Added the `--aspect-ratio` custom property to `<wa-video>` for setting the player's aspect ratio
+- Added the `body` and `player` parts to `<wa-video>` for styling the player and the area around it
+- Added guidance for loading Web Awesome in sandboxed environments, such as Claude.ai artifacts, to the installation docs, the agent skills, and `llms.txt` [issue:2418] [pr:3087]
 
 :::
 
 :::fixed
 
 - Fixed an issue in `<wa-button>` when a `<wa-badge>` was slotted in, it would not properly be contained in Safari. [issue:3113] [pr:3114]
+- Fixed a bug in `<wa-color-picker>` that allowed the color to change after the picker was disabled while open [issue:3017] [pr:3018]
+- Fixed a bug in `<wa-color-picker>` where the `open` attribute didn't open the picker on first render [pr:3065]
+- Fixed a bug in `<wa-color-picker>` where dragging the hue slider emitted an `input` event that didn't bubble [pr:3062]
+- Fixed a bug in `<wa-combobox>`, `<wa-date-input>`, and `<wa-time-input>` where disabling them while open didn't fire `wa-hide` and left a parent `<wa-dialog>` unable to close on [[Escape]] [pr:3074]
+- Fixed a bug in `<wa-combobox>` where disabling it could still select an option as the listbox closed or commit typed text as the value
+- Fixed a regression in `<wa-copy-button>` by removing the `display: inline-flex` added to its trigger in 3.15.0 [pr:3055]
+- Fixed a bug in `<wa-copy-button>` that left it stuck showing its success feedback when the tooltip was shown again while hiding [pr:3080]
+- Fixed a bug in `<wa-data-grid>` where a pinned column showed its unpin button when `pinnable` was `false`, so it couldn't be pinned again [issue:3102]
+- Fixed a bug in `<wa-date-input>` and `<wa-time-input>` where the text was indented more than in other form controls [pr:3047]
+- Fixed a bug in `<wa-dialog>`, `<wa-drawer>`, and `<wa-lightbox>` that reset an author-set `scrollbar-gutter` to `auto` while open when the page had no visible scrollbar [issue:2771] [pr:3085]
 - Fixed bugs in `<wa-dropdown>` when opening and closing the menu [issue:2882] [pr:3060]
   - Fixed a stale `wa-after-hide` event when the menu reopened during its hide animation
   - Fixed an open dropdown ignoring [[Escape]] and clicks outside after it was removed and reattached
   - Fixed open submenus closing when `wa-hide` was prevented
   - Fixed `wa-hide` being emitted twice when [[Tab]] closed the menu
-- Fixed a regression in `<wa-copy-button>` where adding `display: inline-flex;` caused unintended consequences. [pr:3055]
-- Fixed a bug in `<wa-copy-button>` that left it stuck showing its success feedback when the tooltip was shown again while hiding [pr:3080]
-- Fixed a bug in `<wa-color-picker>` that allowed the color to change after the picker was disabled while open [issue:3017] [pr:3018]
-- Fixed a bug in `<wa-color-picker>` where the `open` attribute didn't open the picker on first render [pr:3065]
-- Fixed a bug in `<wa-color-picker>` where dragging the hue slider emitted an `input` event that didn't bubble [pr:3062]
-- Fixed the agent skills, `llms.txt`, editor data, and docs API tables so they no longer list the deprecated long-form `size` values or members marked internal [pr:3076]
-  - Fixed the agent skills and `llms.txt` so they no longer list deprecated parts and attributes, or static and protected members
-  - Fixed nonexistent events, attributes, and import paths in the skills and in the framework, localization, and usage docs
-  - Fixed garbled tables and oversized references in the `webawesome` skill
-  - Fixed broken examples, part names, and the verification searches in the `webawesome-design` skill
-- Fixed missing documentation for the `for` attribute in `<wa-tooltip>` and the `image`, `image-background`, and `image-coverage` attributes in `<wa-qr-code>` [pr:3076]
-- Fixed missing form control states, such as `user-invalid`, in the Custom States tables of form controls [pr:3076]
-- Fixed an issue with `<wa-number-ticker>` where it would not work with SSR that calls `connectedCallback` [pr:3040]
-- Fixed a bug in `<wa-radio-group>` where arrow keys and [[Space]] were taken from buttons, links, and fields placed inside the group [issue:2892] [pr:2893]
-- Fixed a bug in `<wa-select>` that let an option be selected while the listbox closed after the control was disabled [pr:2960]
-- Fixed an issue with `TouchEvent` in Firefox / Safari for `<wa-video>`
-- Fixed a bug in `<wa-time-input>` where disabling it while open didn't fire `wa-hide` and left a parent `<wa-dialog>` unable to close on [[Escape]] [pr:3074]
-- Fixed a bug in `<wa-date-input>` and `<wa-combobox>` where disabling them while open didn't fire `wa-hide` and left a parent `<wa-dialog>` unable to close on [[Escape]]
-- Fixed a bug in `<wa-combobox>` where disabling it could still select an option as the listbox closed or commit typed text as the value
-- Fixed a performance issue in `<wa-icon>` where pages without a Font Awesome kit code searched the DOM for one on every icon [issue:2975] [pr:3053]
 - Fixed bugs in `<wa-dropdown>` submenu keyboard navigation [issue:2880] [pr:3061]
   - Fixed arrow keys moving through a submenu that had closed, such as after hovering from one submenu to another
   - Fixed nested submenus staying open after the dropdown closed
   - Fixed submenu items forwarded through a slot not getting focus when the submenu opened
-- Fixed a bug in `<wa-icon>` where icons from a sprite sheet library rendered a 300px wide `<svg>` that covered neighboring elements [issue:2918] [pr:2920]
-- Fixed a bug in `<wa-known-date>` that caused the label to sit lower than the labels of other form controls [pr:3047]
-- Fixed a bug in `<wa-date-input>` and `<wa-time-input>` that caused the text to start further in than other form controls [pr:3047]
 - Fixed a bug in `<wa-dropdown>` where the `--show-duration` and `--hide-duration` custom properties had no effect [pr:3064]
-- Fixed a bug in `<wa-dropdown-item>` where submenus closed at `--show-duration` instead of `--hide-duration` [pr:3070]
 - Fixed bugs in `<wa-dropdown-item>` submenus [issue:2876] [pr:3059]
   - Fixed a submenu staying hidden when it reopened during its close animation
   - Fixed an open submenu staying visible after its item was removed and added back
 - Fixed submenu focus bugs in `<wa-dropdown-item>` [pr:3071]
-  - Fixed closing a submenu in code losing focus when a nested submenu held it
+  - Fixed focus being lost when code closed a submenu while a nested submenu had focus
   - Fixed fast keyboard navigation, such as [[ArrowRight]] then [[ArrowDown]], being pulled back to the first submenu item
+- Fixed a bug in `<wa-dropdown-item>` where submenus closed at `--show-duration` instead of `--hide-duration` [pr:3070]
+- Fixed a performance issue in `<wa-icon>` where pages without a Font Awesome kit code searched the DOM for one on every icon [issue:2975] [pr:3053]
+- Fixed a bug in `<wa-icon>` where icons from a sprite sheet library rendered a 300px wide `<svg>` that covered neighboring elements [issue:2918] [pr:2920]
+- Fixed a bug in `<wa-input>` where clicking the field's padding placed the caret at the wrong position [issue:2956] [pr:2971]
+  - Moved the inline padding from the `base` part to the `input` part, so custom padding set on `base` should move to `input`
+- Fixed a bug in `<wa-known-date>` where the label sat lower than on other form controls [pr:3047]
+- Fixed a bug in `<wa-number-ticker>` where it didn't work with server-side rendering that calls `connectedCallback` [pr:3040]
+- Fixed a bug in `<wa-otp-input>` where a `value` set as a property before the first render was discarded [issue:3092] [pr:3094]
+- Fixed a bug in `<wa-otp-input>` where reporting validity didn't focus the field in Firefox and Safari [pr:3108]
+- Fixed a bug in `<wa-radio-group>` where arrow keys and [[Space]] were taken from buttons, links, and fields placed inside the group [issue:2892] [pr:2893]
+- Fixed bugs in `<wa-rich-text-editor>`
+  - Fixed the table menus showing stale items and throwing an error after merging cells, and in tables loaded with merged cells
+  - Fixed Select table throwing an error when a merged cell covered the table's last corner
+  - Fixed `blur` and `change` being emitted, and keyboard focus being lost, when a table menu deleted the table
+  - Fixed the submenu arrow keys not being mirrored in a right-to-left editor
+  - Fixed events from content in the `actions` slot not reaching the page
+- Fixed bugs in `<wa-scroller>` [pr:3119]
+  - Fixed the focus ring being hidden when tabbing into the scrollable region [issue:3118]
+  - Fixed [[Home]] and [[End]] being handled by the scroller when focus is on content inside it, such as an input or a link
 - Fixed lifecycle bugs in `<wa-select>` [issue:2887] [pr:2888]
-  - Reopening during the hide animation now shows the listbox
-  - `show()` no longer closes an open select
-  - `show()` and `hide()` now resolve when `wa-show` or `wa-hide` is canceled
-  - Disabling an open select now hides its listbox
-  - Setting `open` on a disabled select no longer leaves it open with `aria-expanded="true"`
-  - A `<wa-dialog>` containing a select that was disabled while open closes on [[Escape]] again
+  - Fixed the listbox staying hidden when the select reopened during its hide animation
+  - Fixed `show()` closing a select that was already open
+  - Fixed `show()` and `hide()` never resolving when `wa-show` or `wa-hide` was canceled
+  - Fixed the listbox staying open when the select was disabled while open
+  - Fixed a disabled select staying open with `aria-expanded="true"` when `open` was set
+  - Fixed a parent `<wa-dialog>` not closing on [[Escape]] after a select inside it was disabled while open
+- Fixed a bug in `<wa-select>` that let an option be selected while the listbox closed after the control was disabled [pr:2960]
+- Fixed a bug in `<wa-select>` where a text caret appeared at the start of the input when the select received focus [issue:2979] [pr:3078]
+- Fixed a bug in `<wa-slider>` that moved the value to `max` when `max` wasn't a multiple of `step` from `min`, leaving the slider invalid [pr:3107]
+- Fixed a bug in `<wa-slider>` that submitted a stale value with its form after a reset or after `min` or `max` clamped the value [pr:3105]
+- Fixed a TypeScript error in the `<wa-slider>` type declarations when `strictFunctionTypes` is on and `skipLibCheck` is off [pr:3104]
 - Fixed a regression in `<wa-tab-group>` where selecting a tab, by clicking it or setting `active`, no longer scrolled it into view when the tabs overflow [issue:3042] [pr:3043]
-- Fixed a bug in `<wa-tooltip>` where reopening it during a hide or moving it in the DOM left it open but invisible, and canceled `show()` and `hide()` calls never resolved [issue:2879] [pr:2881]
+- Fixed a bug in `<wa-textarea>` where the `autocomplete` attribute wasn't passed to the internal `<textarea>` [issue:3082] [pr:3090]
 - Fixed a bug in `<wa-toast-item>` that let a toast close while hovered or focused [pr:3063]
+- Fixed bugs in `<wa-tooltip>` [issue:2879] [pr:2881]
+  - Fixed the tooltip staying open but invisible after it reopened during a hide or moved in the DOM
+  - Fixed `show()` and `hide()` never resolving when they were canceled
+- Fixed a bug in `<wa-video>` that threw an error on pointer interactions in desktop Firefox and Safari, where `TouchEvent` isn't defined
+- Fixed the agent skills, `llms.txt`, editor data, and docs API tables so they no longer list the deprecated long-form `size` values or members marked internal [pr:3076]
+  - Fixed the agent skills and `llms.txt` so they no longer list deprecated parts and attributes, or static and protected members
+  - Fixed nonexistent events, attributes, and import paths in the skills and in the framework, localization, and usage docs
+  - Fixed backslash-escaped bold and code, garbled tables, and oversized references in the `webawesome` skill [issue:2824]
+  - Fixed broken examples, part names, and the verification searches in the `webawesome-design` skill
+  - Fixed the `webawesome-design` skill's description exceeding the 1,024-character limit in the Agent Skills specification [issue:2895]
+- Fixed the agent skills and `llms.txt` that ship with Web Awesome Pro so they import from the Pro package instead of `@awesome.me/webawesome` [issue:2824] [pr:3087]
+- Fixed missing documentation for the `for` attribute in `<wa-tooltip>` and the `image`, `image-background`, and `image-coverage` attributes in `<wa-qr-code>` [pr:3076]
+- Fixed missing form control states, such as `user-invalid`, in the Custom States tables of form controls [pr:3076]
+- Fixed a test file shipping as `dist/utilities/defined.test.js`, which caused unresolved import warnings in bundlers that include the `utilities` directory [pr:3106]
 
 :::
 
 :::changed
 
-- Improved spacing in `<wa-chart>` and its variants with more room below the title and between legend items [pr:3045]
-- Improved readability of `<wa-polar-area-chart>` and `<wa-radar-chart>` by hiding the scale's tick labels, which crossed the data; set `options.scales.r.ticks.display` to `true` to show them [pr:3045]
+- Improved spacing in `<wa-chart>` and its variants with more room below the title and between legend items
+- Improved readability of `<wa-polar-area-chart>` and `<wa-radar-chart>` by hiding the scale's tick labels, which crossed the data; set `options.scales.r.ticks.display` to `true` to show them
 
 :::
 

@@ -1,6 +1,7 @@
 // This file is auto-generated. Do not edit it directly.
 export { default as WaAccordionItem } from '../components/accordion-item/accordion-item.js';
 export { default as WaAccordion } from '../components/accordion/accordion.js';
+export { default as WaAmbiance } from '../components/ambiance/ambiance.js';
 export { default as WaAnimatedImage } from '../components/animated-image/animated-image.js';
 export { default as WaAnimation } from '../components/animation/animation.js';
 export { default as WaAvatar } from '../components/avatar/avatar.js';

@@ -129,7 +129,7 @@ export function codeExamplesTransformer(options = {}) {
       code.innerHTML = highlightCode(code.textContent ?? '', lang);
 
       // Run preview scripts as modules to prevent collisions
-      const root = parse(preview, { blockTextElements: { script: true } });
+      const root = parse(preview, { blockTextElements: { script: true, style: true } });
       root.querySelectorAll('script').forEach(script => {
         // Can't use script.type as its always undefined?
         const scriptType = script.getAttribute('type')?.trim();
