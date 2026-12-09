@@ -26,14 +26,10 @@ document.addEventListener('click', event => {
   // Only handle smooth scroll if there's a hash and the link points to the current page
   if (id && link.pathname === window.location.pathname) {
     const target = document.getElementById(id);
-    const headerHeight = document.querySelector('wa-page > header')?.clientHeight ?? 0;
 
     if (target) {
       event.preventDefault();
-      window.scroll({
-        top: target.offsetTop - headerHeight,
-        behavior: 'smooth',
-      });
+      target.scrollIntoView({ behavior: 'smooth' });
 
       history.replaceState(history.state, '', `#${id}`);
     }
@@ -76,12 +72,7 @@ allDefined().then(() => {
     Promise.allSettled(upgraded.map(el => el.updateComplete))
       .then(() => new Promise(requestAnimationFrame))
       .then(() => {
-        const target = document.getElementById(id);
-        const headerHeight = document.querySelector('wa-page > header')?.clientHeight ?? 0;
-
-        if (target) {
-          window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - headerHeight);
-        }
+        document.getElementById(id)?.scrollIntoView();
       });
   }
 
