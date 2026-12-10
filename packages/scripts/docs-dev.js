@@ -2,29 +2,44 @@
  * Renders docs pages when they are asked for instead of when a file changes. Used by the app's dev server.
  *
  * A change only marks pages stale (`invalidate()`), which costs nothing. `ensure()` renders the pages a request needs,
- * if they are stale, in one Eleventy pass. A pass recomputes data and collections for every template, because Eleventy
+ * if they are stale, in one Eleventy pass, on a new Eleventy instance so no cache outlives a change. A pass recomputes data and collections for every template, because Eleventy
  * has no way to skip that, but renders and writes only the requested pages. A layout or include edit therefore costs
  * one page render per page actually viewed, and no dependency graph is consulted.
  *
- * This leans on Eleventy 3.0.0 internals (listed in `checkInternals()`). The version is pinned; a mismatch throws at
- * startup instead of misbehaving.
+ * This leans on Eleventy 3.0.0 internals. The version is pinned, and `checkEleventyInternals()` checks each internal at
+ * startup, before any page renders. What can only be checked by running (an event firing, entries carrying `_pages`)
+ * is checked on every pass. Either failure throws `EleventyInternalsError`, which the caller treats as fatal: it is
+ * not a source error, and no save fixes it.
  */
 import Eleventy from '@11ty/eleventy';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { CustomLogger } from './docs.js';
 import { formatError, getDocsDir, getEleventyConfigPath, getSiteDir } from './utils.js';
 
 const SUPPORTED_VERSION = '3.0.0';
-const TEMPLATE_EXTENSIONS = new Set(['.njk', '.md', '.html', '.11ty.js']);
 const SCRIPT_EXTENSIONS = new Set(['.js', '.cjs', '.mjs']);
+
+/** This Eleventy lacks an internal that on-demand rendering needs. Not recoverable by editing a page. */
+export class EleventyInternalsError extends Error {
+  constructor(details) {
+    super(
+      `docs-dev cannot render pages on demand with Eleventy ${Eleventy.getVersion()}: ${details}. ` +
+        `It supports ${SUPPORTED_VERSION}; reinstall that version, or port docs-dev.js to this one.`,
+    );
+    this.name = 'EleventyInternalsError';
+  }
+}
 
 /**
  * @typedef {{ inputPath: string, outputPath: string, url: string, data: { isPro?: boolean } }} PageRecord
  * `inputPath` is relative to the pages directory and `outputPath` to the site directory, as in `_site/paths.json`.
  *
- * @typedef {{ path: string, event: 'add' | 'change' | 'unlink' }} Change
- * `path` is absolute or relative to the working directory.
+ * @typedef {{ path: string, event: 'add' | 'change' | 'unlink', source?: string }} Change
+ * `path` is absolute or relative to the working directory. `source` is the file that was edited, when `path` is a copy
+ * of it; errors name it.
  */
 
 /**
@@ -48,10 +63,10 @@ export async function createDevDocs(options) {
   let generation = 0;
   /** Absolute input path → generation it was last rendered at. */
   const renderedAt = new Map();
-  /** Changes not yet applied to the Eleventy instance; applied at the start of the next pass. */
+  /** Changes since the last pass started. */
   let pending = [];
-  /** Every Nunjucks environment Eleventy has created. Cached templates keep the environment they were made with. */
-  const nunjucksEnvironments = new Set();
+  /** Absolute paths of changed JavaScript files whose import cache has not been cleared yet. */
+  const changedScripts = new Set();
   /** Absolute paths of JavaScript data files, so their import cache can be cleared on any data change. */
   const scriptDataFiles = new Set();
 
@@ -61,23 +76,25 @@ export async function createDevDocs(options) {
   let index = new Map();
   let lastPathsJson = '';
   let lastError = null;
+  /** `lastError` as shown to the developer, with the files changed since the last good pass. */
+  let lastErrorText = null;
+  /** Files changed since the last pass that succeeded, as they are named in errors. */
+  const changedSinceGood = new Set();
 
   /** The pass in progress, read by the `eleventy.contentMap` handler. */
   let currentPass = null;
 
   if (Eleventy.getVersion() !== SUPPORTED_VERSION) {
-    throw new Error(
-      `docs-dev supports Eleventy ${SUPPORTED_VERSION} only (found ${Eleventy.getVersion()}). It uses internals that ` +
-        'move between releases; check each one in checkInternals() before changing the version.',
-    );
+    throw new EleventyInternalsError('the version is not the supported one');
   }
+  await checkEleventyInternals();
 
   /**
-   * The Eleventy instance. Null until one initializes. A pass reuses it (`restart()`), except after an error while
-   * loading the config, which can leave it half-initialized: the next pass then starts from a new one.
+   * The Eleventy instance of the pass in progress. Every pass starts from a new one, so no file content, front matter,
+   * compiled template, glob or file-exists answer carries over from an earlier pass, and none of those caches has to be
+   * cleared by hand. Only the import cache for JavaScript files is shared between instances; see `startInstance()`.
    */
   let eleventy = null;
-  let instanceIsUsable = false;
 
   const createInstance = () =>
     new Eleventy(getDocsDir(), siteDir, {
@@ -87,9 +104,6 @@ export async function createDevDocs(options) {
       runMode: 'watch',
       config(eleventyConfig) {
         eleventyConfig.setUseTemplateCache(false);
-        eleventyConfig.on('eleventy.engine.njk', ({ environment }) =>
-          nunjucksEnvironments.add(new WeakRef(environment)),
-        );
         const collect = files => {
           for (const file of files ?? []) {
             if (SCRIPT_EXTENSIONS.has(path.extname(file))) scriptDataFiles.add(path.resolve(file));
@@ -111,16 +125,25 @@ export async function createDevDocs(options) {
     await eleventy.init();
     eleventy.logger.isChalkEnabled = false;
     eleventy.logger.overrideLogger(new CustomLogger());
-    // JavaScript data files are imported through a cache shared by every instance; any of them may have changed.
-    eleventy.watchTargets.clearImportCacheFor([...scriptDataFiles]);
+    // JavaScript files are imported through a cache shared by every instance, so a new instance would still see the
+    // old module. Data files may read any changed file, so all of them reload.
+    eleventy.watchTargets.clearImportCacheFor([...changedScripts, ...scriptDataFiles]);
+    changedScripts.clear();
   }
 
   const sentinel = path.join(pagesDir, '.wa-docs-dev-pass');
 
   /** Builds the page list from the template map and picks what this pass renders. */
   function selectTargets(pass) {
+    pass.selected = true;
     const map = eleventy.writer.templateMap.getMap();
+    // Each entry's pages are an internal field. Without it every page would silently vanish from the page list.
+    if (map.length > 0 && !map.some(entry => Array.isArray(entry._pages))) {
+      pass.internalsError = new EleventyInternalsError('template map entries have no `_pages`');
+      return;
+    }
     const nextRecords = [];
+    const templates = new Map();
     pass.providers = [];
     for (const entry of map) {
       const pages = entry._pages ?? [];
@@ -129,11 +152,11 @@ export async function createDevDocs(options) {
       // Templates that write nothing (FAQ entries) exist to be read by other pages through `templateContent`, which
       // throws when its template did not render. They are cheap, so they always render.
       if (pages.every(page => page.outputPath === false)) {
-        if (renderedAt.get(inputPath) !== pass.gen) entry.template.resetCaches({ render: true });
         entry.template.setRenderableOverride(undefined);
         pass.providers.push(inputPath);
         continue;
       }
+      templates.set(inputPath, entry.template);
       for (const page of pages) {
         if (page.outputPath === false) continue;
         nextRecords.push({
@@ -147,86 +170,45 @@ export async function createDevDocs(options) {
     records = nextRecords;
     index = buildIndex(records);
 
-    const templates = eleventy.writer._templatePathCache;
     pass.targets = [];
     for (const key of pass.keys) {
       const record = findRecord(index, key);
       if (!record) continue;
       const inputPath = path.join(pagesDir, record.inputPath);
       if (renderedAt.get(inputPath) === pass.gen || pass.targets.includes(inputPath)) continue;
-      const template = findTemplate(templates, inputPath);
+      const template = templates.get(inputPath);
       if (!template) continue;
-      template.resetCaches({ render: true });
       template.setRenderableOverride(undefined);
       template.setDryRunViaIncremental(false);
       pass.targets.push(inputPath);
     }
   }
 
-  /** Applies queued changes to the instance. Must run between passes, never during one. */
-  async function applyChanges(changes) {
-    if (changes.length === 0) return;
-    const changedPaths = changes.map(change => path.resolve(change.path));
-
-    // The base config reloads package and component data on these (see its `eleventy.beforeWatch` handler).
-    await eleventy.config.events.emit('beforeWatch', changedPaths);
-    await eleventy.config.events.emit('eleventy.beforeWatch', changedPaths);
-
-    // JavaScript data files are imported once and cached; any of them may read a changed file.
-    const scripts = changedPaths.filter(file => SCRIPT_EXTENSIONS.has(path.extname(file)));
-    eleventy.watchTargets.clearImportCacheFor([...scripts, ...scriptDataFiles]);
-
-    // Layouts and includes are compiled and cached per environment.
-    for (const ref of nunjucksEnvironments) {
-      const environment = ref.deref();
-      if (environment) environment.invalidateCache();
-      else nunjucksEnvironments.delete(ref);
-    }
-
-    // A cached template keeps its file content and front matter. Drop the changed ones so they are read again.
-    const templates = eleventy.writer._templatePathCache;
-    for (const file of changedPaths) {
-      for (const key of templates.keys()) {
-        if (path.resolve(key) === file) templates.delete(key);
-      }
-      renderedAt.delete(file);
-    }
-
-    // Added or removed files: Eleventy caches its globs and which paths exist, and never updates either outside its
-    // own watcher.
-    if (changes.some(change => change.event !== 'change')) {
-      eleventy.fileSystemSearch.inputs = {};
-      eleventy.fileSystemSearch.outputs = {};
-      eleventy.fileSystemSearch.promises = {};
-      delete eleventy.eleventyConfig._existsCache;
-    }
+  /**
+   * Some errors do not say which file caused them: Node names no file for a syntax error in an imported module (a
+   * JavaScript data file). The files changed since the last good pass are where the cause is, so they are listed.
+   */
+  function describeFailure(error) {
+    const text = formatError(error);
+    if (changedSinceGood.size === 0) return text;
+    const files = [...changedSinceGood];
+    const shown = files.slice(-10).map(file => `  ${file}`);
+    if (files.length > 10) shown.unshift(`  …and ${files.length - 10} more`);
+    return `${text}\n\nChanged since the last successful render:\n${shown.join('\n')}`;
   }
 
   async function runPass(keys) {
-    const changes = pending;
     pending = [];
-    const pass = { keys, gen: generation, targets: [], providers: [] };
+    // Files saved during the pass are not in it, so a success clears only these.
+    const changedAtStart = [...changedSinceGood];
+    const pass = { keys, gen: generation, targets: [], providers: [], selected: false, internalsError: null };
 
     const started = performance.now();
     // Everything that can throw stays inside the try: a config, data file or template error must leave the hub
-    // running, so the next change (the fix) gets a pass of its own.
-    let loading = true;
+    // running, so the next change (the fix) gets a pass of its own. Only a missing Eleventy internal is rethrown.
+    let fatal = null;
     try {
-      if (instanceIsUsable) {
-        await applyChanges(changes);
-        await eleventy.restart();
-        await eleventy.init();
-      } else {
-        // The first pass, or the first after the config failed to load. A new instance reads everything afresh, so
-        // the queued changes need no applying.
-        await startInstance();
-      }
-      instanceIsUsable = true;
-      loading = false;
-      // Data is cached per template and computed data is written onto it, so every template recomputes each pass.
-      for (const template of eleventy.writer._templatePathCache.values()) {
-        template.resetCaches({ data: true });
-      }
+      await startInstance();
       // Disables rendering for every template; selectTargets() turns the wanted ones back on. The incremental file is
       // a path that matches nothing, which selects the incremental code path and keeps passthrough copy from running.
       eleventy.setIgnoreInitial(true);
@@ -234,29 +216,29 @@ export async function createDevDocs(options) {
 
       currentPass = pass;
       await eleventy.write();
+      if (pass.internalsError) throw pass.internalsError;
+      // Rendering decisions are made in the `eleventy.contentMap` handler. If it never ran, every template was rendered
+      // or skipped without them.
+      if (!pass.selected) throw new EleventyInternalsError('the `eleventy.contentMap` event did not fire');
       for (const inputPath of [...pass.targets, ...pass.providers]) renderedAt.set(inputPath, pass.gen);
-      // Template members can only be checked once a pass has loaded templates.
-      if (!internalsChecked) {
-        checkInternals(eleventy);
-        internalsChecked = true;
-      }
       lastError = null;
+      lastErrorText = null;
+      for (const file of changedAtStart) changedSinceGood.delete(file);
     } catch (error) {
-      lastError = error;
-      if (loading) {
-        instanceIsUsable = false;
+      // A missing internal usually breaks Eleventy too, so the error that surfaces is Eleventy's, not ours.
+      if (pass.internalsError || error instanceof EleventyInternalsError) {
+        fatal = pass.internalsError ?? error;
       } else {
-        // A failed pass may have left half-made state on the cached templates; start the next one clean.
-        for (const template of eleventy.writer._templatePathCache.values()) {
-          template.resetCaches({ data: true, render: true });
-        }
+        lastError = error;
+        lastErrorText = describeFailure(error);
+        console.error(lastErrorText);
+        options.onError?.(error);
       }
-      console.error(formatError(error));
-      options.onError?.(error);
     } finally {
       currentPass = null;
       eleventy?.logger.logger.reset?.();
     }
+    if (fatal) throw fatal;
 
     const json = JSON.stringify(records, null, 2);
     if (json !== lastPathsJson) {
@@ -268,8 +250,6 @@ export async function createDevDocs(options) {
 
     return { ms: Math.round(performance.now() - started), rendered: pass.targets.length };
   }
-
-  let internalsChecked = false;
 
   // One pass at a time; requests that arrive during a pass share the next one.
   let running = Promise.resolve();
@@ -318,6 +298,11 @@ export async function createDevDocs(options) {
     invalidate(changes) {
       if (changes.length === 0) return;
       pending.push(...changes);
+      for (const change of changes) {
+        changedSinceGood.add(path.relative(process.cwd(), path.resolve(change.source ?? change.path)));
+        const file = path.resolve(change.path);
+        if (SCRIPT_EXTENSIONS.has(path.extname(file))) changedScripts.add(file);
+      }
       generation++;
     },
 
@@ -343,38 +328,43 @@ export async function createDevDocs(options) {
       }
       const records = resolved();
       const unrendered = records.some(record => !record || !isFresh(record));
-      return { records, error: lastError && unrendered ? formatError(lastError) : null, pass };
+      return { records, error: lastError && unrendered ? lastErrorText : null, pass };
     },
   };
 }
 
-/** Throws if an Eleventy internal this module relies on is missing. */
-function checkInternals(eleventy) {
-  const writer = eleventy.writer;
-  const anyTemplate = writer?._templatePathCache?.values().next().value;
+/**
+ * Checks every Eleventy internal this module uses, against Eleventy's own classes, before anything renders. Methods are
+ * checked on the prototypes. Fields that only exist on instances are checked in the class source, which names them:
+ * the alternative, an instance, needs a loaded config and so a working site.
+ */
+async function checkEleventyInternals() {
+  // The package exports only its entry point; its other modules are loaded by file, as the same instances it uses.
+  const sourceDir = path.dirname(createRequire(import.meta.url).resolve('@11ty/eleventy'));
+  const load = async file => (await import(pathToFileURL(path.join(sourceDir, file)).href)).default;
+  const [Template, TemplateMap, EleventyWatchTargets] = await Promise.all(
+    ['Template.js', 'TemplateMap.js', 'EleventyWatchTargets.js'].map(load),
+  );
+
+  const isMethod = (Class, name) => typeof Class?.prototype?.[name] === 'function';
   const checks = {
-    'writer._templatePathCache': writer?._templatePathCache instanceof Map,
-    'writer.templateMap.getMap': typeof writer?.templateMap?.getMap === 'function',
-    'Template#resetCaches': typeof anyTemplate?.resetCaches === 'function',
-    'Template#setRenderableOverride': typeof anyTemplate?.setRenderableOverride === 'function',
-    'Template#setDryRunViaIncremental': typeof anyTemplate?.setDryRunViaIncremental === 'function',
-    'watchTargets.clearImportCacheFor': typeof eleventy.watchTargets?.clearImportCacheFor === 'function',
-    'fileSystemSearch.outputs': typeof eleventy.fileSystemSearch?.outputs === 'object',
-    'eleventyConfig.existsCache': Boolean(eleventy.eleventyConfig?.existsCache),
+    'Eleventy#init, #write': ['init', 'write'].every(name => isMethod(Eleventy, name)),
+    'Eleventy#setIgnoreInitial, #setIncrementalFile': ['setIgnoreInitial', 'setIncrementalFile'].every(name =>
+      isMethod(Eleventy, name),
+    ),
+    'Template#setRenderableOverride': isMethod(Template, 'setRenderableOverride'),
+    'Template#setDryRunViaIncremental': isMethod(Template, 'setDryRunViaIncremental'),
+    'TemplateMap#getMap': isMethod(TemplateMap, 'getMap'),
+    // Matches the whole identifier, so a renamed `_pagesV2` does not pass.
+    'TemplateMap entries’ `_pages`': /\._pages\s*=(?!=)/.test(String(TemplateMap)),
+    'EleventyWatchTargets#clearImportCacheFor': isMethod(EleventyWatchTargets, 'clearImportCacheFor'),
   };
   const missing = Object.entries(checks)
     .filter(([, ok]) => !ok)
     .map(([name]) => name);
   if (missing.length) {
-    throw new Error(`docs-dev: Eleventy internals not found: ${missing.join(', ')}`);
+    throw new EleventyInternalsError(`these internals are missing: ${missing.join('; ')}`);
   }
-}
-
-function findTemplate(templates, inputPath) {
-  for (const [key, template] of templates) {
-    if (path.resolve(key) === inputPath) return template;
-  }
-  return null;
 }
 
 function buildIndex(records) {
