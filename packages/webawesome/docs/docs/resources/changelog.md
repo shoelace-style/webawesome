@@ -43,6 +43,8 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 - Fixed a bug in `<wa-combobox>` where text typed with `allow-custom-value` reverted to the selected option when a response from the server had no options [issue:3131]
 - Fixed a bug in `<wa-combobox>` where the expand icon showed the text cursor instead of a pointer [issue:3132]
 - Fixed the `<wa-option>` docs, which still said a `value` may not contain spaces [issue:3128]
+- Fixed a bug in `<wa-combobox>` where [[PageUp]] and [[PageDown]] scrolled the page instead of moving through the open listbox
+- Fixed a bug in `<wa-option>` that included `start` and `end` slot content in its label [pr:3134]
 
 :::
 
