@@ -39,7 +39,7 @@ export default function getText(root: Node | Iterable<Node>, depth = 0): string 
       }
     }
 
-    return depth > -1 ? getText(element, --depth) : (element.textContent ?? '');
+    return depth > -1 ? getText(element.childNodes, depth) : (element.textContent ?? '');
   }
 
   return node.hasChildNodes() ? getText(node.childNodes, --depth) : '';
