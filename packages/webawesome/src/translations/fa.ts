@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'ق.ظ',
   apply: 'اعمال',
   autosizeColumn: 'تنظیم خودکار اندازه ستون',
+  back: 'بازگشت',
   blockquote: 'نقل‌قول',
   bold: 'پررنگ',
   bulletList: 'فهرست نشانه‌دار',

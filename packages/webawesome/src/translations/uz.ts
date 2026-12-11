@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'TO',
   apply: 'Qoʻllash',
   autosizeColumn: 'Ustun kengligini avtomatik moslash',
+  back: 'Orqaga',
   blockquote: 'Iqtibos',
   bold: 'Qalin',
   bulletList: 'Belgili roʻyxat',

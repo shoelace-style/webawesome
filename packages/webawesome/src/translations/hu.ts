@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'de.',
   apply: 'Alkalmazás',
   autosizeColumn: 'Oszlop méretezése a tartalomhoz',
+  back: 'Vissza',
   blockquote: 'Idézetblokk',
   bold: 'Félkövér',
   bulletList: 'Felsorolás',

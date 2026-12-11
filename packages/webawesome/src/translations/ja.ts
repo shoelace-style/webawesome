@@ -16,6 +16,7 @@ const translation: Translation = {
   am: '午前',
   apply: '適用',
   autosizeColumn: '列の幅を自動調整',
+  back: '戻る',
   blockquote: '引用',
   bold: '太字',
   bulletList: '箇条書き',

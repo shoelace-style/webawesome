@@ -39,6 +39,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 :::added
 
 - Added version 3.1.0 of the [official Web Awesome Figma Design Kit](/docs/resources/figma)
+- Added the `back` translation term
 
 :::
 

@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'AM',
   apply: 'Қолдану',
   autosizeColumn: 'Бағана өлшемін мазмұнға келтіру',
+  back: 'Артқа',
   blockquote: 'Дәйексөз',
   bold: 'Қалың',
   bulletList: 'Таңбалауышты тізім',

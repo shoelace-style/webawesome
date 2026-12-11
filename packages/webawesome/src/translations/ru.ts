@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'AM',
   apply: 'Применить',
   autosizeColumn: 'Подогнать ширину столбца',
+  back: 'Назад',
   blockquote: 'Цитата',
   bold: 'Полужирный',
   bulletList: 'Маркированный список',
