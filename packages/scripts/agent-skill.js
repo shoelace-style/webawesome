@@ -208,7 +208,7 @@ export function apiMembers(component, kind) {
  *
  * The docs site builds these tables from the CEM, so scraping the rendered HTML is a lossy
  * round-trip: per-row type, default, and description collapse into a single cell and any inline
- * `<code>` after the first is dropped. Reading the CEM (as scripts/llms.js already does) keeps
+ * `<code>` after the first is dropped. Reading the CEM (as llms.js already does) keeps
  * them accurate. Returns a markdown table string, or null when the section has no CEM data.
  *
  * The result is restored after the Turndown pass via a placeholder (see processHtmlToMarkdown),
@@ -1263,7 +1263,7 @@ export async function generateAgentSkill(options = {}) {
 
   // Copy hand-authored "Choosing the right component" reference — a decision tree by user intent
   // that helps agents pick the correct component instead of guessing from names. Source lives in
-  // scripts/agent-skill/ alongside this generator; copied verbatim into the skill's references/.
+  // agent-skill/ alongside this generator; copied verbatim into the skill's references/.
   fs.copyFileSync(
     path.join(__dirname, 'agent-skill', 'choosing-components.md'),
     path.join(refsDir, 'choosing-components.md'),

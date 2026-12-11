@@ -9,7 +9,7 @@ import WaButton from '../../dist-cdn/components/button/button.js';
 const WebAwesomeElement = Object.getPrototypeOf(WaButton);
 
 // @ts-expect-error Isn't written in TS.
-import { getAllComponents } from '../../scripts/shared.js';
+import { getAllComponents } from '@webawesome/scripts/shared.js';
 
 import Sinon from 'sinon';
 

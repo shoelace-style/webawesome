@@ -1,12 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { getCdnDir, getDistDir, listMarkdownFiles, retargetPackageFiles } from './utils.js';
+import { getCdnDir, getCorePackageDir, getDistDir, listMarkdownFiles, retargetPackageFiles } from './utils.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PACKAGE_ROOT = path.resolve(__dirname, '..');
 
-// The design skill is authored as static Markdown in `scripts/design-skill/` and maintained by hand.
+// The design skill is authored as static Markdown in `packages/scripts/design-skill/` and maintained by hand.
 // There is no generation step — the build simply copies these files into the dist output. To edit the
 // skill, change the Markdown here and rebuild (or run this script directly). See the README in that
 // directory for the maintenance workflow.
@@ -55,7 +54,7 @@ export async function generateDesignSkill(options = {}) {
     return;
   }
 
-  const packageData = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, 'package.json'), 'utf-8'));
+  const packageData = JSON.parse(fs.readFileSync(path.join(getCorePackageDir(), 'package.json'), 'utf-8'));
   const version = packageData.version || '0.0.0';
 
   for (const dest of outDirs) {

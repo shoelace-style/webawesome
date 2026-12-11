@@ -16,7 +16,7 @@ version into the copied `SKILL.md`'s frontmatter so the skill stays in lockstep 
 `dist/` copy also has its package name pointed at Pro.
 
 ```
-scripts/design-skill/                  ← EDIT THESE (source of truth, in git)
+packages/scripts/design-skill/                  ← EDIT THESE (source of truth, in git)
   SKILL.md                               entry point: 4-step workflow (discover, layout branch, build
                                          ladder, verify), rules table, search command, starting points
   references/
@@ -32,7 +32,7 @@ scripts/design-skill/                  ← EDIT THESE (source of truth, in git)
     patterns.md                          best-practice recipes, including the canonical landing page
     getting-started.md                   the opinionated default
         │
-        ▼  copied verbatim + version injected by scripts/design-skill.js (runs in eleventy.after)
+        ▼  copied verbatim + version injected by packages/scripts/design-skill.js (runs in eleventy.after)
 dist/skills/webawesome-design/         ← GENERATED, do not edit
 dist-cdn/skills/webawesome-design/     ← GENERATED, do not edit
 ```
@@ -44,7 +44,7 @@ dist-cdn/skills/webawesome-design/     ← GENERATED, do not edit
 
    ```bash
    # Just the design skill (fast):
-   node --input-type=module -e 'import { generateDesignSkill } from "./scripts/design-skill.js"; await generateDesignSkill();'
+   node --input-type=module -e 'import { generateDesignSkill } from "../scripts/design-skill.js"; await generateDesignSkill();'
 
    # …or as part of a full build:
    npm run build
@@ -53,7 +53,7 @@ dist-cdn/skills/webawesome-design/     ← GENERATED, do not edit
 3. Run Prettier so source and dist stay byte-identical and formatted:
 
    ```bash
-   npx prettier --write 'scripts/design-skill/**/*.md'
+   npx prettier --write '../scripts/design-skill/**/*.md'
    ```
 
 4. Run the skill verifier (catches drift between hand-authored content and the actual library):
@@ -66,7 +66,7 @@ dist-cdn/skills/webawesome-design/     ← GENERATED, do not edit
 
 ## The skill verifier (`npm run verify:skills`)
 
-`scripts/verify-skills.js` cross-checks parts of the skill against the library. It runs as part of
+`packages/scripts/verify-skills.js` cross-checks parts of the skill against the library. It runs as part of
 `npm run verify` (after `build`, before `test`) and can be run standalone. The header comment in that
 script is the current list of checks. For this skill it covers:
 
@@ -97,7 +97,7 @@ The verifier catches drift in the `<wa-page>` tables and links. Everything else 
 | The `<wa-page>` slots, attributes, CSS custom properties, or CSS parts                      | `references/layouts-page.md` API tables (verifier catches typos/drift) |
 | Layout utility classes (`src/styles/utilities/layout.css`)                                  | `references/composition.md`, `references/layouts-inpage.md`            |
 | Companion utility classes (`align-items.css`, `text.css`, `size.css`, etc.)                 | `references/composition.md` (Companion utilities section)              |
-| The set of Pro-only components                                                              | `scripts/agent-skill/choosing-components.md` (the component skill)     |
+| The set of Pro-only components                                                              | `packages/scripts/agent-skill/choosing-components.md` (the component skill)     |
 
 The reference tables here are intentionally **curated** (the useful values, not a raw dump of every
 sub-token). Keep them that way; for the exhaustive, always-current API, the files already point readers

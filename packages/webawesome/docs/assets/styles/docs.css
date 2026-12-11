@@ -215,7 +215,7 @@ wa-page:not([view='mobile']) > main {
   }
 }
 
-/* Changelog category groups. Icon bullets injected by _transformers/changelog-list-icons.js. */
+/* Changelog category groups. Icon bullets injected by @webawesome/scripts/eleventy/transformers/changelog-list-icons.js. */
 .changelog-group {
   & + .changelog-group {
     margin-block-start: var(--wa-space-l);
