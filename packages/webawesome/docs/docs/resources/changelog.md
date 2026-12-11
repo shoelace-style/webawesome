@@ -42,6 +42,13 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 
 :::
 
+:::changed
+
+- Improved native `<kbd>` styles so every key renders at one height in your theme's code font, with full-size ⌘, ⇧, and arrow symbols and a keycap edge that follows the text color on any background
+  - Customize keys with `--kbd-fill`, `--kbd-border-color`, `--kbd-shadow`, `--kbd-size`, and `--kbd-font-family`
+  - Nested `<kbd>` combos box each key instead of the whole combo
+
+:::
 
 ## 3.16.0
 
