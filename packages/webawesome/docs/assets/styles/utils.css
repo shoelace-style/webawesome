@@ -615,7 +615,7 @@
   }
 
   /*
-   * UI reference in prose — kbd-like look for app controls (Settings, menu items, etc.)
+   * UI reference in prose: names an app control (Settings, menu items, etc.)
    * Usage: <wa-tag class="tag-ui tag-inline" appearance="filled-outlined"><wa-icon>...</wa-icon> Label</wa-tag>
    */
   wa-tag.tag-ui {
