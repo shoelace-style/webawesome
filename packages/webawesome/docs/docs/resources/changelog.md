@@ -39,6 +39,10 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 :::fixed
 
 - Fixed an issue with `<wa-ambiance>` and SSR. [pr:3127]
+- Fixed a bug in `<wa-combobox>` where clicking in the text selected all of it and toggled the listbox instead of placing a caret, so a word couldn't be double-clicked or a range dragged over [issue:3130]
+- Fixed a bug in `<wa-combobox>` where text typed with `allow-custom-value` reverted to the selected option when a response from the server had no options [issue:3131]
+- Fixed a bug in `<wa-combobox>` where the expand icon showed the text cursor instead of a pointer [issue:3132]
+- Fixed the `<wa-option>` docs, which still said a `value` may not contain spaces [issue:3128]
 
 :::
 
