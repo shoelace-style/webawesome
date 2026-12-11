@@ -39,7 +39,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 :::fixed
 
 - Fixed an issue with `<wa-ambiance>` and SSR. [pr:3127]
-- Fixed a bug in `<wa-option>` that included `start` and `end` slot content in its label
+- Fixed a bug in `<wa-option>` that included `start` and `end` slot content in its label [pr:3134]
 
 :::
 
