@@ -293,6 +293,33 @@ Use any inline text element like `<strong>`, `<em>`, `<a>`, `<kbd>`, and others 
 </div>
 ```
 
+### Keyboard Keys
+
+Wrap a key combination in an outer `<kbd>` with one `<kbd>` per key inside. Native styles box each key and leave the outer one plain.
+
+```html {.example}
+<p>
+  Press <kbd><kbd>⌘</kbd>+<kbd>K</kbd></kbd> to search, or <kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></kbd> to open the
+  command palette.
+</p>
+```
+
+Set these custom properties on `<kbd>` or any parent to change how keys look.
+
+| Custom Property | Default |
+| --- | --- |
+| `--kbd-fill` | `transparent` |
+| `--kbd-border-color` | Text color at 55% |
+| `--kbd-shadow` | `none` |
+| `--kbd-size` | `1.5em` |
+| `--kbd-font-family` | `var(--wa-font-family-code)` |
+
+```html {.example}
+<p style="--kbd-font-family: var(--wa-font-family-body);">
+  Press <kbd>Esc</kbd> to close or <kbd>Tab</kbd> to move on.
+</p>
+```
+
 ## Widgets & Media
 
 ### Media
