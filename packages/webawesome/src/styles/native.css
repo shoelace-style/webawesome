@@ -4,6 +4,14 @@
 @import url('utilities/size.css');
 @import url('utilities/variants.css');
 
+/* Most code fonts draw key symbols (⌘ ⇧ ↩ ⌫ arrows) tiny, so keys borrow just those glyphs from a system font. */
+@font-face {
+  font-family: wa-kbd-symbols;
+  src: local('Lucida Grande'), local('Segoe UI Symbol'), local('DejaVu Sans');
+  unicode-range: U+2190-2193, U+21A9, U+21B5, U+21E5, U+21E7, U+21EA, U+2303, U+2318, U+2325, U+2326, U+232B, U+238B;
+  size-adjust: 85%;
+}
+
 @layer wa-native {
   /* #region General ~~~~~~~~~~~~~~~~~~~~~~~~~ */
   html {
@@ -261,19 +269,43 @@
   }
 
   kbd {
-    padding: 0.125em 0.25em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--kbd-size, 1.5em);
+    min-block-size: var(--kbd-size, 1.5em);
+    padding: 0 0.3em;
+    vertical-align: middle;
+    unicode-bidi: isolate;
 
-    font-family: var(--wa-font-family-code);
+    font-family: wa-kbd-symbols, var(--kbd-font-family, var(--wa-font-family-code));
     font-size: var(--wa-font-size-smaller);
-    font-weight: var(--wa-font-weight-code);
+    font-weight: var(--wa-font-weight-body);
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+    white-space: nowrap;
 
-    border: solid var(--wa-border-width-s) color-mix(in oklab, currentColor, transparent 50%);
+    background-color: var(--kbd-fill, transparent);
+    border: var(--wa-panel-border-style) var(--wa-panel-border-width)
+      var(--kbd-border-color, color-mix(in oklab, currentColor 55%, transparent));
+    border-block-end-width: calc(var(--wa-panel-border-width) + 0.0625rem);
     border-radius: var(--wa-border-radius-s);
-    box-shadow: 0 0.125em 0 0 color-mix(in oklab, currentColor, transparent 50%);
+    box-shadow: var(--kbd-shadow, none);
+  }
 
-    wa-icon {
-      vertical-align: -2px;
-    }
+  /* A combo written as nested keys (<kbd><kbd>Ctrl</kbd>+<kbd>K</kbd></kbd>) boxes each key, not the whole combo. */
+  kbd:has(> kbd) {
+    display: inline;
+    padding: 0;
+    font-size: inherit;
+    text-box: normal;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  kbd > kbd {
+    margin-inline: 0.15em;
   }
   /* #endregion */
 
