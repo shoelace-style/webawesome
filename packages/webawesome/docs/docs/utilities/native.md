@@ -309,9 +309,9 @@ Set these custom properties on `<kbd>` or any parent to change how keys look.
 | Custom Property | Default |
 | --- | --- |
 | `--kbd-fill` | `transparent` |
-| `--kbd-border-color` | Text color at 55% |
+| `--kbd-border-color` | Text color at 25% |
 | `--kbd-shadow` | `none` |
-| `--kbd-size` | `1.5em` |
+| `--kbd-size` | `1.75em` |
 | `--kbd-font-family` | `var(--wa-font-family-code)` |
 
 ```html {.example}
