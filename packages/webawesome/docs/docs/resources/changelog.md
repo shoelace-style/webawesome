@@ -39,6 +39,8 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 :::added
 
 - Added version 3.1.0 of the [official Web Awesome Figma Design Kit](/docs/resources/figma)
+- Added the experimental `<wa-command-palette>` pro component for searching and running commands from the keyboard, with nested steps and rows loaded from a server
+  - Added `<wa-command-palette-item>` for the commands it lists and `<wa-command-palette-group>` for grouping them
 - Added the `back` translation term
 
 :::
