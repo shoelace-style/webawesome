@@ -17,8 +17,6 @@ Order matters — each transformer sees the output of the previous one.
 | `changelog-list-icons.js` | Replaces bullets in `.changelog-group-*` containers with category icons.             |
 | `linkify-components.js`   | Wraps inline `<code>` mentions of `<wa-*>` tags in anchors to their docs pages.      |
 
-`format-code.js` lives in this folder but is a Prettier helper, not a transformer. It's used by other tools, not registered in the pipeline.
-
 ## Opt-out attributes
 
 Most transformers that scan content support a `data-no-*` attribute so authors can skip processing for a specific page, region, or element. Each works at three scopes:
