@@ -386,12 +386,6 @@ wa-card .page-name {
   font-weight: var(--wa-font-weight-action);
 }
 
-/* Restore full-size rendering of platform symbols (⌘, ⌥, ⇧, etc.) inside <kbd>,
-   which uses a code font that tends to render these glyphs undersized. */
-.kbd-symbol {
-  font-family: var(--wa-font-family-body);
-}
-
 /* Card-based, name-first listing layout used by component/pattern/utility browse pages */
 .component-list,
 .modern-card-list {
