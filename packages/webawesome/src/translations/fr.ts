@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'AM',
   apply: 'Appliquer',
   autosizeColumn: 'Ajuster la colonne au contenu',
+  back: 'Retour',
   blockquote: 'Citation',
   bold: 'Gras',
   bulletList: 'Liste à puces',
