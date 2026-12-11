@@ -307,6 +307,11 @@
   kbd > kbd {
     margin-inline: 0.15em;
   }
+
+  /* Matches the 85% size-adjust on wa-kbd-symbols, so icon keys and symbol keys agree. */
+  kbd wa-icon {
+    font-size: 0.85em;
+  }
   /* #endregion */
 
   /* #region Links ~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
