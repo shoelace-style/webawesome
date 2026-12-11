@@ -419,6 +419,13 @@ export async function build(options = {}) {
                 transformedStr = litRenderString(transformedStr);
               }
 
+              // The static server set Content-Length from the file on disk. The transformed page is a different
+              // length: a shorter body left the browser waiting for bytes until the connection timed out (about 6 s
+              // per page), and a longer one would be cut off.
+              if (!res.headersSent) {
+                res.setHeader('Content-Length', Buffer.byteLength(transformedStr, encoding));
+              }
+
               _write.call(res, transformedStr, encoding);
               _end.call(res, ...args);
             };
