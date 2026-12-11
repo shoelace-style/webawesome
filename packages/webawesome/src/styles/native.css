@@ -295,17 +295,15 @@
 
   /* A combo written as nested keys (<kbd><kbd>Ctrl</kbd>+<kbd>K</kbd></kbd>) boxes each key, not the whole combo. */
   kbd:has(> kbd) {
-    display: inline;
+    gap: 0.3em;
+    min-inline-size: 0;
+    min-block-size: 0;
     padding: 0;
     font-size: inherit;
     text-box: normal;
     background: none;
     border: none;
     box-shadow: none;
-  }
-
-  kbd > kbd {
-    margin-inline: 0.15em;
   }
 
   /* Matches the 85% size-adjust on wa-kbd-symbols, so icon keys and symbol keys agree. */
