@@ -40,7 +40,7 @@ dist-cdn/skills/webawesome-design/     ← GENERATED, do not edit
 ## To make a change
 
 1. Edit the relevant Markdown file in this directory. No placeholders to manage.
-2. Re-copy into dist:
+2. Re-copy into dist (run these from `packages/webawesome`):
 
    ```bash
    # Just the design skill (fast):

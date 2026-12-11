@@ -96,7 +96,7 @@ Missing tags will cause missing documentation and incomplete CEM output.
 
 ## Build System
 
-Custom esbuild-based build. The build code lives in the private workspace package `@webawesome/scripts` (`../scripts`), shared with `webawesome-pro` and `webawesome-app`. That covers the build, the 11ty config and its transformers, the CEM config, the skill generators, and the `check-*` scripts. The files in `scripts/`, `docs/.eleventy.js`, and `custom-elements-manifest.js` here are thin entry points that call into it. Add a build dependency to `../scripts/package.json`, not to this package. Generates:
+Custom esbuild-based build. The build code lives in the private workspace package `@webawesome/scripts` (`../scripts`), shared with `webawesome-pro` and `webawesome-app`. That covers the build, the 11ty config and its transformers, the CEM config, the skill generators, and the `check-*` scripts. Most files in `scripts/`, plus `docs/.eleventy.js` and `custom-elements-manifest.js`, are thin entry points that call into it (`scripts/plop/` and `scripts/update-root-version.js` are not). Add a build dependency to `../scripts/package.json`, not to this package. Generates:
 
 - `dist/` — Unbundled ES modules + TypeScript declarations
 - `dist-cdn/` — Bundled for CDN use

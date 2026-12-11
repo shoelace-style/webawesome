@@ -459,14 +459,6 @@ export default async function (eleventyConfig) {
     }),
   );
 
-  // Production-only plugins
-  //
-  // TODO - disabled because it takes about a minute to run now
-  //
-  // if (!isDev) {
-  //   // Run Prettier on each file (prod only because it can be slow)
-  //   eleventyConfig.addPlugin(formatCodePlugin());
-  // }
   // The app's dev server renders single pages on request (docs-dev.js) and does site-wide work like this at startup
   // instead of after every pass.
   const isOnDemand = process.env.WEBAWESOME_DOCS_ON_DEMAND === 'true';
