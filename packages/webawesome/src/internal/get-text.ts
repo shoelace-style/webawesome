@@ -14,7 +14,8 @@ export default function getText(root: Node | Iterable<Node>, depth = 0): string 
 
   if (typeof (root as any)[Symbol.iterator] === 'function') {
     let nodes = Array.isArray(root) ? root : [...(root as Iterable<Node>)];
-    return nodes.map(node => getText(node, --depth)).join('');
+    let childDepth = depth - 1;
+    return nodes.map(node => getText(node, childDepth)).join('');
   }
 
   let node = root as Node;
@@ -35,12 +36,12 @@ export default function getText(root: Node | Iterable<Node>, depth = 0): string 
 
       if (assignedNodes.length > 0) {
         // If no assigned nodes, we still want the slot contents
-        return getText(assignedNodes, --depth);
+        return getText(assignedNodes, depth);
       }
     }
 
     return depth > -1 ? getText(element.childNodes, depth) : (element.textContent ?? '');
   }
 
-  return node.hasChildNodes() ? getText(node.childNodes, --depth) : '';
+  return node.hasChildNodes() ? getText(node.childNodes, depth) : '';
 }
