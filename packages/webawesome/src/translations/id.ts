@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'AM',
   apply: 'Terapkan',
   autosizeColumn: 'Sesuaikan ukuran kolom',
+  back: 'Kembali',
   blockquote: 'Kutipan',
   bold: 'Tebal',
   bulletList: 'Daftar berpoin',

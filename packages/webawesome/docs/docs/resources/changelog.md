@@ -36,6 +36,14 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
   <small><time datetime="2026-12-09">December 9th, 2026</time></small>
 -->
 
+:::added
+
+- Added the experimental `<wa-command-palette>` pro component for searching and running commands from the keyboard, with nested steps and rows loaded from a server [pr:3138]
+  - Added `<wa-command-palette-item>` for the commands it lists and `<wa-command-palette-group>` for grouping them
+- Added the `back` translation term [pr:3138]
+
+:::
+
 :::fixed
 
 - Fixed an issue with `<wa-ambiance>` and SSR. [pr:3127]

@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'לפנה"צ',
   apply: 'החל',
   autosizeColumn: 'התאם רוחב עמודה לתוכן',
+  back: 'חזרה',
   blockquote: 'ציטוט',
   bold: 'מודגש',
   bulletList: 'רשימת תבליטים',

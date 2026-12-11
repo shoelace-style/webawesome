@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'ap.',
   apply: 'Käytä',
   autosizeColumn: 'Sovita sarakkeen koko',
+  back: 'Takaisin',
   blockquote: 'Lainaus',
   bold: 'Lihavointi',
   bulletList: 'Luettelomerkitty luettelo',

@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'AM',
   apply: 'Toepassen',
   autosizeColumn: 'Kolom automatisch passend maken',
+  back: 'Terug',
   blockquote: 'Citaat',
   bold: 'Vet',
   bulletList: 'Lijst met opsommingstekens',

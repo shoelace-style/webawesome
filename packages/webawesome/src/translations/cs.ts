@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'dop.',
   apply: 'Použít',
   autosizeColumn: 'Přizpůsobit šířku obsahu',
+  back: 'Zpět',
   blockquote: 'Citace',
   bold: 'Tučné',
   bulletList: 'Odrážkový seznam',

@@ -16,6 +16,7 @@ const translation: Translation = {
   am: '上午',
   apply: '应用',
   autosizeColumn: '自适应列宽',
+  back: '返回',
   blockquote: '引用块',
   bold: '粗体',
   bulletList: '项目符号列表',
