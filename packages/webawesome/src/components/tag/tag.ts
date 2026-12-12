@@ -75,7 +75,6 @@ export default class WaTag extends WebAwesomeElement {
               appearance="plain"
               size=${this.size}
               @click=${this.handleRemoveClick}
-              tabindex="-1"
             >
               <wa-icon name="xmark" library="system" variant="solid" label=${this.localize.term('remove')}></wa-icon>
             </wa-button>

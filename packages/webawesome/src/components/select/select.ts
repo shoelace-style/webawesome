@@ -307,6 +307,7 @@ export default class WaSelect extends WebAwesomeFormAssociatedElement {
           ?pill=${this.pill}
           size=${this.size}
           with-remove
+          tabindex="-1"
           data-value=${option.value}
           @wa-remove=${(event: WaRemoveEvent) => this.handleTagRemove(event, option)}
         >

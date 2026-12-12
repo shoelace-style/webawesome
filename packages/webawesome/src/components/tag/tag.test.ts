@@ -1,4 +1,5 @@
 import { expect } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import { html } from 'lit';
 import { expectEvent } from '../../internal/test/expect-event.js';
 import { fixtures } from '../../internal/test/fixture.js';
@@ -79,6 +80,16 @@ describe('<wa-tag>', () => {
       });
 
       describe('events', () => {
+        it('should let keyboard users remove a standalone tag', async () => {
+          const wrapper = await fixture(html`<div><button>Before</button><wa-tag with-remove>Test</wa-tag></div>`);
+          const tag = wrapper.querySelector('wa-tag')!;
+          wrapper.querySelector('button')!.focus();
+          await sendKeys({ press: 'Tab' });
+
+          expect(tag.shadowRoot!.activeElement).to.equal(tag.shadowRoot!.querySelector('wa-button'));
+          await expectEvent(tag, 'wa-remove', () => sendKeys({ press: 'Enter' }));
+        });
+
         it('should emit wa-remove when the remove button is clicked', async () => {
           const el = await fixture<WaTag>(html`<wa-tag with-remove>Test</wa-tag>`);
           const removeButton = el.shadowRoot!.querySelector<HTMLElement>('wa-button')!;

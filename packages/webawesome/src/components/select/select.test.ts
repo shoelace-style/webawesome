@@ -144,6 +144,23 @@ describe('<wa-select>', () => {
           expect(el.value).to.equal('option-1');
         });
 
+        it('should skip tag remove buttons when tabbing out of a multiple select', async () => {
+          const wrapper = await fixture(html`
+            <div>
+              <wa-select multiple>
+                <wa-option value="one" selected>One</wa-option>
+              </wa-select>
+              <button>After</button>
+            </div>
+          `);
+          const select = wrapper.querySelector('wa-select')!;
+          expect(select.shadowRoot!.querySelector('wa-tag')).to.exist;
+          select.focus();
+          await sendKeys({ press: 'Tab' });
+
+          expect(document.activeElement).to.equal(wrapper.querySelector('button'));
+        });
+
         it('should have rounded tags when using the pill attribute', async () => {
           const el = await fixture<WaSelect>(html`
             <wa-select multiple pill>
