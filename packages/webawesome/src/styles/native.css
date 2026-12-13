@@ -278,9 +278,9 @@
     vertical-align: middle;
     unicode-bidi: isolate;
 
-    font-family: wa-kbd-symbols, var(--kbd-font-family, var(--wa-font-family-code));
+    font-family: var(--kbd-font-family, wa-kbd-symbols, var(--wa-font-family-code));
     font-size: var(--wa-font-size-smaller);
-    font-weight: var(--wa-font-weight-body);
+    font-weight: var(--wa-font-weight-code);
     line-height: 1;
     text-box: trim-both cap alphabetic;
     white-space: nowrap;

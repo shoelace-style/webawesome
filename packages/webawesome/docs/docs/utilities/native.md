@@ -299,20 +299,22 @@ Wrap a key combination in an outer `<kbd>` with one `<kbd>` per key inside. Nati
 
 ```html {.example}
 <p>
-  Press <kbd><kbd>⌘</kbd>+<kbd>K</kbd></kbd> to search, or <kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></kbd> to open the
-  command palette.
+  Press <kbd><kbd>⌘</kbd>+<kbd>K</kbd></kbd> to search, or <kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></kbd> to
+  open the command palette.
 </p>
 ```
 
 Set these custom properties on `<kbd>` or any parent to change how keys look.
 
-| Custom Property | Default |
-| --- | --- |
-| `--kbd-fill` | `transparent` |
-| `--kbd-border-color` | Text color at 25% |
-| `--kbd-shadow` | `none` |
-| `--kbd-size` | `1.75em` |
-| `--kbd-font-family` | `var(--wa-font-family-code)` |
+| Custom Property      | Default                                      |
+| -------------------- | -------------------------------------------- |
+| `--kbd-fill`         | `transparent`                                |
+| `--kbd-border-color` | Text color at 25%                            |
+| `--kbd-shadow`       | `none`                                       |
+| `--kbd-size`         | `1.75em`                                     |
+| `--kbd-font-family`  | `wa-kbd-symbols, var(--wa-font-family-code)` |
+
+`wa-kbd-symbols` draws only key symbols (⌘ ⇧ ⌥ ⌫ and arrows) from a system font, since most code fonts draw them tiny. Letters and numbers stay in your code font. Set `--kbd-font-family` to leave it out.
 
 ```html {.example}
 <p style="--kbd-font-family: var(--wa-font-family-body);">
