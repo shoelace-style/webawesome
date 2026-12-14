@@ -40,7 +40,7 @@ reference, add it there so it's discoverable.
 
 1. Edit the relevant Markdown file in this directory.
 2. Re-copy into dist via a full build (`npm run build`).
-3. Run Prettier so source and dist stay byte-identical and formatted:
+3. From `packages/webawesome`, run Prettier so source and dist stay byte-identical and formatted:
 
    ```bash
    npx prettier --write '../scripts/agent-skill/**/*.md'
