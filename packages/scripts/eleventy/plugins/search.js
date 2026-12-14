@@ -38,18 +38,30 @@ export function searchPlugin(options = {}) {
   return function (eleventyConfig) {
     let pagesToIndex = new Map();
 
+    // The app's dev server renders a few pages per pass (docs-dev.js). Writing the index after every pass would cost
+    // more than the pass, so it is written once passes stop for a moment.
+    const isOnDemand = process.env.WEBAWESOME_DOCS_ON_DEMAND === 'true';
+    const ON_DEMAND_WRITE_DELAY = 1500;
+    let writeTimer = null;
+
     eleventyConfig.addPreprocessor('exclude-unlisted-from-search', '*', function (data, content) {
       if (data.unlisted) {
         pagesToIndex.delete(data.page.inputPath);
       } else {
         // Cache front matter keywords here (preprocessor has data access, transform does not)
-        pagesToIndex.set(data.page.inputPath, {
-          pending: true,
+        const keywords = {
           synonyms: data.synonyms || [],
           useCases: data['use-cases'] || [],
           category: data.category || '',
           ogUrl: data.ogUrl || '',
-        });
+        };
+        const existing = pagesToIndex.get(data.page.inputPath);
+        // A page indexed by an earlier pass keeps its entry until the transform replaces it. Marking it pending again
+        // would swap it for the last written cache, which may predate that pass.
+        pagesToIndex.set(
+          data.page.inputPath,
+          existing && !existing.pending ? { ...existing, ...keywords } : { pending: true, ...keywords },
+        );
       }
 
       return content;
@@ -96,6 +108,19 @@ export function searchPlugin(options = {}) {
     });
 
     eleventyConfig.on('eleventy.after', async ({ directories }) => {
+      if (isOnDemand) {
+        clearTimeout(writeTimer);
+        writeTimer = setTimeout(() => {
+          writeIndex(directories).catch(error => console.error('Unable to write the search index', error));
+        }, ON_DEMAND_WRITE_DELAY);
+        writeTimer.unref?.();
+        return;
+      }
+
+      await writeIndex(directories);
+    });
+
+    async function writeIndex(directories) {
       const { output } = directories;
       const outputFilename = path.resolve(join(output, 'search.json'));
       const cachedPages = path.resolve(join(output, 'cached_pages.json'));
@@ -133,6 +158,9 @@ export function searchPlugin(options = {}) {
 
       let index = 0;
       for (const [_inputPath, page] of pagesToIndex) {
+        // Not rendered by any pass and not in the cache (the app's dev server after a failed startup build): there is
+        // no title or URL to index yet. It is added once the page renders.
+        if (page.pending) continue;
         searchIndex.add({
           id: index,
           t: page.title,
@@ -148,6 +176,6 @@ export function searchPlugin(options = {}) {
       await mkdir(dirname(outputFilename), { recursive: true });
       await writeFile(outputFilename, JSON.stringify({ searchIndex: searchIndex.toJSON(), map }), 'utf-8');
       await writeFile(cachedPages, JSON.stringify({ pages: [...pagesToIndex.entries()] }, null, 2));
-    });
+    }
   };
 }

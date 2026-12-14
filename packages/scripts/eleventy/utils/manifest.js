@@ -1,13 +1,12 @@
 import { readFileSync } from 'fs';
-import { dirname, join, resolve } from 'path';
-import { fileURLToPath } from 'url';
+import { join } from 'path';
+import { getDistDir } from '../../utils.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
 /**
  * @returns Fetches components from custom-elements.json and returns them in more sane format.
  */
 export function getComponents() {
-  const distDir = process.env.UNBUNDLED_DIST_DIRECTORY || resolve(__dirname, '../../dist');
+  const distDir = process.env.UNBUNDLED_DIST_DIRECTORY || getDistDir();
   const manifest = JSON.parse(readFileSync(join(distDir, 'custom-elements.json'), 'utf-8'));
   const components = [];
 

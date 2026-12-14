@@ -36,7 +36,7 @@ Unlike a single file, Agent Skills use progressive disclosure. The AI loads only
 
 ### Skill Quality
 
-The `webawesome` skill is generated at build time from the docs and the Custom Elements Manifest, so it matches the release it ships with. The `webawesome-design` skill is hand-authored. Before publishing, a [verification script](https://github.com/shoelace-style/webawesome/blob/next/packages/webawesome/scripts/verify-skills.js) checks both skills: frontmatter, relative links, and size budgets; the components and attributes named in the decision tree; the design skill's `<wa-page>` API tables against the Custom Elements Manifest; and that no deprecated sizes or members appear. The rest of the design guidance is reviewed by hand. Each `SKILL.md` records the Web Awesome version it came from in `metadata.version`.
+The `webawesome` skill is generated at build time from the docs and the Custom Elements Manifest, so it matches the release it ships with. The `webawesome-design` skill is hand-authored. Before publishing, a [verification script](https://github.com/shoelace-style/webawesome/blob/next/packages/scripts/verify-skills.js) checks both skills: frontmatter, relative links, and size budgets; the components and attributes named in the decision tree; the design skill's `<wa-page>` API tables against the Custom Elements Manifest; and that no deprecated sizes or members appear. The rest of the design guidance is reviewed by hand. Each `SKILL.md` records the Web Awesome version it came from in `metadata.version`.
 
 ## How to Use Them
 

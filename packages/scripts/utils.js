@@ -1,13 +1,19 @@
 import childProcess from 'child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'fs';
-import { dirname, join } from 'path';
+import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
+/**
+ * The core package's directory. This package sits beside it in the monorepo. Use it for things that are always the
+ * core package's (its version, its skill sources). Use getRootDir() for the package being built.
+ */
+export const getCorePackageDir = () => resolve(__dirname, '..', 'webawesome');
+
 // Helpful directories
 // These are all functions because process.env can sometimes get evaluated in a weird order, so this lazy evals.
-export const getRootDir = () => process.env.ROOT_DIR || dirname(__dirname);
+export const getRootDir = () => process.env.ROOT_DIR || getCorePackageDir();
 export const getDistDir = () => process.env.DIST_DIR || join(getRootDir(), 'dist');
 export const getCdnDir = () => process.env.CDN_DIR || join(getRootDir(), 'dist-cdn');
 export const getDocsDir = () => process.env.DOCS_DIR || join(getRootDir(), 'docs');

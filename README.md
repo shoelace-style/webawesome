@@ -51,6 +51,8 @@ Any dependencies that will be used at runtime by a package should be part of the
 
 Individual packages are also free to install `devDependencies` as needed as long as they are specific to that package only.
 
+Build tooling is the exception to the root rule. The build scripts, the 11ty config, and the CEM config live in the private workspace package `packages/scripts` (`@webawesome/scripts`), which `webawesome`, `webawesome-pro`, and `webawesome-app` all import. Anything those files import goes in the `dependencies` of `packages/scripts/package.json`, so each consumer gets it by depending on the package. It is never published.
+
 To install a package specific to a Web Awesome package, change your working directory to that package's root (i.e., `cd packages/webawesome && npm install <package-name>`).
 
 ### Forking the Repo

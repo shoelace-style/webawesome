@@ -4,6 +4,7 @@ import copy from 'recursive-copy';
 
 import chalk from 'chalk';
 import { deleteAsync } from 'del';
+import { Readable } from 'node:stream';
 import { join } from 'path';
 import { formatError, getCdnDir, getDocsDir, getEleventyConfigPath, getSiteDir } from './utils.js';
 
@@ -67,8 +68,17 @@ export async function createEleventy(options = {}) {
 /**
  * Generates the documentation site.
  */
+/**
+ * @param {object} [options]
+ * @param {import('ora').Ora} [options.spinner]
+ * @param {boolean} [options.isIncremental]
+ * @param {boolean} [options.isDeveloping]
+ * @param {boolean} [options.exitOnError] - Exit the process when the build fails. Defaults to `!isDeveloping`. The app's
+ *   dev server turns it off so a source error leaves it running (its on-demand docs pick up the fix).
+ * @returns {Promise<boolean>} Whether the docs built.
+ */
 export async function generateDocs(options = {}) {
-  let { spinner, isIncremental, isDeveloping } = options;
+  let { spinner, isIncremental, isDeveloping, exitOnError } = options;
 
   isDeveloping ??= process.argv.includes('--develop');
   isIncremental ??= isDeveloping && !process.argv.includes('--no-incremental');
@@ -77,7 +87,7 @@ export async function generateDocs(options = {}) {
    * Used by the webawesome-app to skip doc generation since it will do its own.
    */
   if (process.env.SKIP_ELEVENTY === 'true') {
-    return;
+    return true;
   }
 
   let eleventy = globalThis.eleventy;
@@ -148,6 +158,7 @@ export async function generateDocs(options = {}) {
     } else {
       console.log(`Writing the docs ${output}`);
     }
+    return true;
   } catch (error) {
     if (outputs.warn.length > 0) {
       console.error(chalk.yellow('\n11ty warnings captured during build:'));
@@ -164,9 +175,10 @@ export async function generateDocs(options = {}) {
       console.error(chalk.red(`Error while writing the docs.`));
     }
 
-    if (!isDeveloping) {
+    if (exitOnError ?? !isDeveloping) {
       process.exit(1);
     }
+    return false;
   } finally {
     restoreConsole();
   }
@@ -179,7 +191,7 @@ export async function generateDocs(options = {}) {
  * Patches 11ty logger so it doesnt log everything, but we can still use its output for our own build.
  * @typedef {'error'|'log'|'warn'|'info'} LogType
  */
-class CustomLogger {
+export class CustomLogger {
   #outputStream;
 
   constructor() {

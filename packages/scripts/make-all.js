@@ -8,7 +8,7 @@ import { getAllComponents } from './shared.js';
 const { outdir } = commandLineArgs({ name: 'outdir', type: String });
 
 import prettier from 'prettier';
-import { default as prettierConfig } from '../../../prettier.config.js';
+import { default as prettierConfig } from '../../prettier.config.js';
 
 const allFile = path.join(process.env.ROOT_DIR || '.', 'src', 'ssr', 'all.ts');
 

@@ -1,11 +1,11 @@
 import { litSsrPlugin } from '@lit-labs/testing/web-test-runner-ssr-plugin.js';
 import { esbuildPlugin } from '@web/dev-server-esbuild';
 import { playwrightLauncher } from '@web/test-runner-playwright';
+import { getAllComponents } from '@webawesome/scripts/shared.js';
 import { readFileSync } from 'fs';
 import { globbySync } from 'globby';
 import * as os from 'os';
 import * as process from 'process';
-import { getAllComponents } from './scripts/shared.js';
 
 // Get a list of all Web Awesome component imports for the test runner
 const metadata = JSON.parse(readFileSync('./dist/custom-elements.json'), 'utf8');
