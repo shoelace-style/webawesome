@@ -51,6 +51,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 - Fixed the `<wa-option>` docs, which still said a `value` may not contain spaces [issue:3128]
 - Fixed a bug in `<wa-combobox>` where [[PageUp]] and [[PageDown]] scrolled the page instead of moving through the open listbox
 - Fixed a bug in `<wa-option>` that included `start` and `end` slot content in its label [pr:3134]
+- Fixed a bug in `<wa-split-panel>` where connecting it before it had a size, such as inside a hidden container, could report `Infinity`, `NaN` or `0` positions, collapse the primary panel, or leave `position-in-pixels` out of sync after a resize [issue:3141]
 
 :::
 

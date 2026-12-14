@@ -43,6 +43,8 @@ export default class WaSplitPanel extends WebAwesomeElement {
   private positionBeforeCollapsing = 0;
   private resizeObserver: ResizeObserver;
   private size: number;
+  /** Whether the split panel has been measured with a size greater than 0. */
+  private hasBeenMeasured = false;
 
   @query('.divider') divider: HTMLElement;
 
@@ -86,7 +88,11 @@ export default class WaSplitPanel extends WebAwesomeElement {
       this.updateComplete.then(() => this.resizeObserver.observe(this));
 
       this.detectSize();
-      this.cachedPositionInPixels = this.percentageToPixels(this.position);
+
+      if (this.hasSize()) {
+        this.hasBeenMeasured = true;
+        this.cachedPositionInPixels = this.percentageToPixels(this.position);
+      }
     }
   }
 
@@ -97,7 +103,17 @@ export default class WaSplitPanel extends WebAwesomeElement {
 
   private detectSize() {
     const { width, height } = this.getBoundingClientRect();
-    this.size = this.orientation === 'vertical' ? height : width;
+    const size = this.orientation === 'vertical' ? height : width;
+
+    // Don't overwrite a previously measured size with 0, e.g. when the element is disconnected and reconnected
+    // while hidden
+    if (size > 0 || !this.hasBeenMeasured) {
+      this.size = size;
+    }
+  }
+
+  private hasSize() {
+    return this.size > 0 && Number.isFinite(this.size);
   }
 
   private percentageToPixels(value: number) {
@@ -218,7 +234,33 @@ export default class WaSplitPanel extends WebAwesomeElement {
 
   private handleResize(entries: ResizeObserverEntry[]) {
     const { width, height } = entries[0].contentRect;
-    this.size = this.orientation === 'vertical' ? height : width;
+    const size = this.orientation === 'vertical' ? height : width;
+
+    // Ignore resizes to 0, e.g. when the split panel is hidden, since positions can't be calculated without a size
+    if (!(size > 0) || !Number.isFinite(size)) {
+      return;
+    }
+
+    this.size = size;
+
+    // The first time the split panel has a size, apply the initial position now that it can be measured. An explicit
+    // position-in-pixels takes precedence over position.
+    if (!this.hasBeenMeasured) {
+      this.hasBeenMeasured = true;
+
+      if (Number.isFinite(this.positionInPixels)) {
+        const newPosition = this.pixelsToPercentage(this.positionInPixels);
+        if (this.position !== newPosition) {
+          this.position = newPosition;
+        } else {
+          this.handlePositionChange();
+        }
+      } else {
+        this.handlePositionChange();
+      }
+
+      return;
+    }
 
     // There's some weird logic that gets `this.cachedPositionInPixels = NaN` or `this.position === Infinity` when
     // a split-panel goes from `display: none;` to showing.
@@ -234,11 +276,24 @@ export default class WaSplitPanel extends WebAwesomeElement {
       if (this.position !== newPosition) {
         this.position = newPosition;
       }
+    } else {
+      // Without a primary panel, the percentage stays the same but the pixel position changes with the size
+      const newPositionInPixels = this.percentageToPixels(this.position);
+      if (this.positionInPixels !== newPositionInPixels) {
+        this.cachedPositionInPixels = newPositionInPixels;
+        this.positionInPixels = newPositionInPixels;
+        this.dispatchEvent(new WaRepositionEvent());
+      }
     }
   }
 
   @watch('position')
   handlePositionChange() {
+    // Wait until the split panel has a size before calculating pixel positions
+    if (!this.hasBeenMeasured) {
+      return;
+    }
+
     this.cachedPositionInPixels = this.percentageToPixels(this.position);
 
     //
@@ -259,6 +314,11 @@ export default class WaSplitPanel extends WebAwesomeElement {
 
   @watch('positionInPixels')
   handlePositionInPixelsChange() {
+    // Wait until the split panel has a size before converting pixels to a percentage
+    if (!this.hasBeenMeasured) {
+      return;
+    }
+
     // Only update position if it actually changed to avoid a circular watch loop
     const newPosition = this.pixelsToPercentage(this.positionInPixels);
     if (this.position !== newPosition) {
