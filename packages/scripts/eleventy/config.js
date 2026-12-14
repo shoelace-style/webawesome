@@ -472,7 +472,9 @@ export default async function (eleventyConfig) {
   const isOnDemand = process.env.WEBAWESOME_DOCS_ON_DEMAND === 'true';
 
   eleventyConfig.on('eleventy.after', async () => {
-    if (process.env.SKIP_SLOW_STEPS === 'true' || isOnDemand) {
+    // SKIP_AGENT_SKILLS: the app's dev server generates the skills in the background once it is up, and keeps them
+    // current (src/dev/agent-docs.ts in the app), so its startup build does not wait on them.
+    if (process.env.SKIP_SLOW_STEPS === 'true' || process.env.SKIP_AGENT_SKILLS === 'true' || isOnDemand) {
       return;
     }
 
