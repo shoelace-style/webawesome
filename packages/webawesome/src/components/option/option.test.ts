@@ -1,5 +1,5 @@
 import { aTimeout, expect } from '@open-wc/testing';
-import { html } from 'lit';
+import { html, type TemplateResult } from 'lit';
 import sinon from 'sinon';
 import { fixtures } from '../../internal/test/fixture.js';
 import type WaSelect from '../select/select.js';
@@ -98,6 +98,19 @@ describe('<wa-option>', () => {
           const el = await fixture<WaOption>(html` <wa-option label="Manual label">Text content</wa-option> `);
           expect(el.defaultLabel).to.equal('Text content');
           expect(el.label).to.equal('Manual label');
+        });
+
+        it('should exclude slotted start and end content from label', async () => {
+          const rows: [TemplateResult, string][] = [
+            [html`<wa-option>Save<span slot="end">Ctrl+S</span></wa-option>`, 'Save'],
+            [html`<wa-option><span slot="start">★</span>Starred</wa-option>`, 'Starred'],
+            [html`<wa-option><i slot="start">A</i><b>Both</b><i slot="end">B</i></wa-option>`, 'Both'],
+          ];
+
+          for (const [markup, expected] of rows) {
+            const el = await fixture<WaOption>(markup);
+            expect(el.label).to.equal(expected);
+          }
         });
 
         it('should fall back to defaultLabel when label is empty', async () => {

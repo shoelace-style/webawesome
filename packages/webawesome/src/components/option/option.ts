@@ -50,8 +50,7 @@ export default class WaOption extends WebAwesomeElement {
 
   /**
    * The option's value. When selected, the containing form control will receive this value. The value must be unique
-   * from other options in the same group. Values may not contain spaces, as spaces are used as delimiters when listing
-   * multiple values.
+   * from other options in the same group.
    */
   @property({ reflect: true }) value = '';
 
