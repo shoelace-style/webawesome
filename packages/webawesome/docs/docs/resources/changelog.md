@@ -36,6 +36,12 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
   <small><time datetime="2026-12-09">December 9th, 2026</time></small>
 -->
 
+:::added
+
+Added bundled CSS files for all top level CSS files (`dist/styles/{layers|native|utilities|webawesome.css}`) as well as bundled CSS files for all themes in `dist/themes` for both core and pro. [pr:3144]
+
+:::
+
 :::fixed
 
 - Fixed an issue with `<wa-ambiance>` and SSR. [pr:3127]
