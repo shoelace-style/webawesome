@@ -9,6 +9,7 @@ import process from 'process';
 import { generateAgentSkill } from '../agent-skill.js';
 import { bundleAssetStylesheets } from '../asset-stylesheets.js';
 import { generateDesignSkill } from '../design-skill.js';
+import { getImportGraphPath } from '../import-graph.js';
 import { getCdnDir, getCorePackageDir, getDistDir, getSiteDir } from '../utils.js';
 import { replaceTextPlugin } from './plugins/replace-text.js';
 import { searchPlugin } from './plugins/search.js';
@@ -20,6 +21,7 @@ import { currentLinkTransformer } from './transformers/current-link.js';
 import { dynamicSnippetsTransformer } from './transformers/dynamic-snippets.js';
 import { highlightCodeTransformer } from './transformers/highlight-code.js';
 import { linkifyComponentsTransformer } from './transformers/linkify-components.js';
+import { modulePreloadsTransformer } from './transformers/module-preloads.js';
 import { outlineTransformer } from './transformers/outline.js';
 import { getComponents } from './utils/manifest.js';
 import { markdown } from './utils/markdown.js';
@@ -405,6 +407,12 @@ export default async function (eleventyConfig) {
       copyCodeTransformer(),
       changelogListIconsTransformer(),
       linkifyComponentsTransformer(allComponents.map(c => c.tagName).filter(Boolean)),
+      // Last, so it sees the components the other transformers add. The app builds its docs against a copy of the CDN
+      // build, so it says where the original's graph is.
+      modulePreloadsTransformer({
+        importGraphPath: process.env.IMPORT_GRAPH_PATH || getImportGraphPath(getCdnDir()),
+        entries: eleventyConfig.modulePreloadEntries,
+      }),
     ];
 
     for (const transformer of transformers) {

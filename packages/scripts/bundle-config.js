@@ -37,6 +37,7 @@ export async function createBundleConfigs({
     bundle: true,
     splitting: true,
     minify: false,
+    metafile: true,
     banner: {
       js: `/*! Copyright ${currentYear} Fonticons, Inc. - https://webawesome.com/license */`,
     },

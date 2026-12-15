@@ -306,6 +306,11 @@ export async function createDevDocs(options) {
       generation++;
     },
 
+    /** Marks every page stale when something other than a docs source changed what pages render to. */
+    invalidateAll() {
+      generation++;
+    },
+
     /**
      * Makes sure the pages for these keys are rendered at the current generation. A key is a URL or an input path, in
      * any form `EleventyPathFinder.findPath()` accepts. Resolves to the record for each key, or null when no page

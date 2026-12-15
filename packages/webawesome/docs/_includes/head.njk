@@ -35,17 +35,19 @@
 <link rel="icon" href="{{ appIcons.svg or '/assets/images/app-icons/icon.svg' }}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ appIcons.appleTouch or '/assets/images/app-icons/apple-touch-icon.png' }}">
 
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<!-- Some themes use fonts.bunny.net, preload just in case. Create also uses bunny. -->
+{# `crossorigin` where the requests are CORS (module scripts, icon fetches): they cannot use a connection opened without it. #}
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+{# Some themes use fonts.bunny.net, preconnect just in case. Create also uses bunny. #}
 <link rel="preconnect" href="https://fonts.bunny.net">
+<link rel="preconnect" href="https://ka-p.fontawesome.com" crossorigin>
 <script type="module" src="/dist/webawesome.ssr-loader.js"></script>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cera-round-pro-400.woff2" crossorigin>
 {% if pageClass == 'home' %}
-  <link rel="preload" as="image" type="image/svg+xml" href="/assets/images/bg-wa-pattern-light.svg" media="(prefers-color-scheme: light)">
-  <link rel="preload" as="image" type="image/svg+xml" href="/assets/images/bg-wa-pattern-dark.svg" media="(prefers-color-scheme: dark)">
+  <link rel="preload" as="image" fetchpriority="high" type="image/svg+xml" href="/assets/images/bg-wa-pattern-light.svg" media="(prefers-color-scheme: light)">
+  <link rel="preload" as="image" fetchpriority="high" type="image/svg+xml" href="/assets/images/bg-wa-pattern-dark.svg" media="(prefers-color-scheme: dark)">
 {% endif %}
 
-<!-- dont import webawesome.bundled.css as it breaks theming. -->
+{# dont import webawesome.bundled.css as it breaks theming. #}
 <link rel="stylesheet" href="/dist/styles/layers.bundled.css" />
 <link rel="stylesheet" href="/dist/styles/native.bundled.css" />
 <link rel="stylesheet" href="/dist/styles/utilities.bundled.css" />

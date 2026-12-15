@@ -17,6 +17,7 @@ Order matters — each transformer sees the output of the previous one.
 | `copy-code.js`            | Adds copy buttons to `<pre>` blocks.                                                 |
 | `changelog-list-icons.js` | Replaces bullets in `.changelog-group-*` containers with category icons.             |
 | `linkify-components.js`   | Wraps inline `<code>` mentions of `<wa-*>` tags in anchors to their docs pages.      |
+| `module-preloads.js`      | Adds `modulepreload` links for the page's components and everything they import.     |
 
 ## Opt-out attributes
 

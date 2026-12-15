@@ -17,6 +17,7 @@ import copy from 'recursive-copy';
 import { createBundleConfigs } from './bundle-config.js';
 import { generateDocs } from './docs.js';
 import { SimulateWebAwesomeApp } from './eleventy/utils/simulate-webawesome-app.js';
+import { writeImportGraph } from './import-graph.js';
 import { generateLlmsTxtFile } from './llms.js';
 import { formatError, getCdnDir, getDistDir, getDocsDir, getRootDir, getSiteDir } from './utils.js';
 
@@ -294,11 +295,13 @@ export async function build(options = {}) {
         buildContexts.bundledContext = await esbuild.context(config);
         buildContexts.unbundledContext = await esbuild.context(unbundledConfig);
 
-        await buildContexts.bundledContext.rebuild();
+        const { metafile } = await buildContexts.bundledContext.rebuild();
+        writeImportGraph(metafile, getCdnDir());
         await buildContexts.unbundledContext.rebuild();
       } else {
         // One-time build for production
-        await esbuild.build(config);
+        const { metafile } = await esbuild.build(config);
+        writeImportGraph(metafile, getCdnDir());
         await esbuild.build(unbundledConfig);
       }
     } catch (error) {
@@ -318,7 +321,8 @@ export async function build(options = {}) {
   async function regenerateBundle() {
     try {
       spinner.start('Re-bundling with esbuild');
-      await buildContexts.bundledContext.rebuild();
+      const { metafile } = await buildContexts.bundledContext.rebuild();
+      writeImportGraph(metafile, getCdnDir());
       await buildContexts.unbundledContext.rebuild();
     } catch (error) {
       spinner.fail();

@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises';
 import * as path from 'node:path';
 import { createBundleConfigs } from './bundle-config.js';
+import { writeImportGraph } from './import-graph.js';
 
 /**
  * @typedef {{ dir: string }} SourceLayer
@@ -54,8 +55,8 @@ export async function createComponentBuilder(options) {
       versionReplace: false,
     });
     contexts = {
-      bundled: await esbuild.context({ ...bundled, metafile: true, logLevel: 'silent' }),
-      unbundled: await esbuild.context({ ...unbundled, metafile: true, logLevel: 'silent' }),
+      bundled: await esbuild.context({ ...bundled, logLevel: 'silent' }),
+      unbundled: await esbuild.context({ ...unbundled, logLevel: 'silent' }),
     };
   }
 
@@ -77,6 +78,7 @@ export async function createComponentBuilder(options) {
               result = await contexts[name].rebuild();
             }
             await sweepChunks(outdir, result.metafile);
+            if (name === 'bundled') writeImportGraph(result.metafile, outdir);
             return result;
           } finally {
             running = null;
