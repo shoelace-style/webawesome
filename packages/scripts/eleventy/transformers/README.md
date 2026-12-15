@@ -13,6 +13,7 @@ Order matters — each transformer sees the output of the previous one.
 | `current-link.js`         | Marks links in navs that match the current page.                                     |
 | `code-examples.js`        | Wraps fenced `{.example}` code blocks for live demos.                                |
 | `highlight-code.js`       | Applies syntax highlighting to code blocks.                                          |
+| `dynamic-snippets.js`     | Turns placeholder markers in theming snippets into spans a page script can update.   |
 | `copy-code.js`            | Adds copy buttons to `<pre>` blocks.                                                 |
 | `changelog-list-icons.js` | Replaces bullets in `.changelog-group-*` containers with category icons.             |
 | `linkify-components.js`   | Wraps inline `<code>` mentions of `<wa-*>` tags in anchors to their docs pages.      |
