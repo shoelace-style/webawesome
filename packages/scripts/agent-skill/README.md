@@ -38,6 +38,8 @@ reference, add it there so it's discoverable.
 
 ## To make a change
 
+Run the commands below from `packages/webawesome`.
+
 1. Edit the relevant Markdown file in this directory.
 2. Re-copy into dist via a full build (`npm run build`).
 3. Run Prettier so source and dist stay byte-identical and formatted:
