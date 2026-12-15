@@ -7,6 +7,7 @@
   "type": "module",
   "exports": {
     "./agent-skill.js": "./agent-skill.js",
+    "./asset-stylesheets.js": "./asset-stylesheets.js",
     "./build.js": "./build.js",
     "./cem.js": "./cem.js",
     "./check-anatomy.js": "./check-anatomy.js",

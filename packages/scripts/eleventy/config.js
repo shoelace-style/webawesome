@@ -7,8 +7,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import process from 'process';
 import { generateAgentSkill } from '../agent-skill.js';
+import { bundleAssetStylesheets } from '../asset-stylesheets.js';
 import { generateDesignSkill } from '../design-skill.js';
-import { getCorePackageDir, getDistDir, getSiteDir } from '../utils.js';
+import { getCdnDir, getCorePackageDir, getDistDir, getSiteDir } from '../utils.js';
 import { replaceTextPlugin } from './plugins/replace-text.js';
 import { searchPlugin } from './plugins/search.js';
 import { anchorHeadingsTransformer, createId } from './transformers/anchor-headings.js';
@@ -478,8 +479,8 @@ export default async function (eleventyConfig) {
   });
 
   // This needs to happen in "eleventy.after" otherwise incremental builds never update.
-  eleventyConfig.on('eleventy.after', function () {
-    // The app's dev server mirrors each changed asset into the site directory itself.
+  eleventyConfig.on('eleventy.after', async function () {
+    // The app's dev server mirrors each changed asset into the site directory itself, and bundles the stylesheets.
     if (isOnDemand) {
       return;
     }
@@ -488,6 +489,7 @@ export default async function (eleventyConfig) {
     let assetsDir = path.join(baseDir, 'assets');
     const siteAssetsDir = path.join(eleventyConfig.directories.output, 'assets');
     fs.cpSync(assetsDir, siteAssetsDir, { recursive: true });
+    await bundleAssetStylesheets({ assetDirs: [siteAssetsDir], cdnDir: getCdnDir(), outDir: siteAssetsDir });
 
     // Passthrough copy for manifest.json (PWA manifest file)
     fs.cpSync(path.join(baseDir, 'manifest.json'), path.join(eleventyConfig.directories.output, 'manifest.json'));

@@ -19,7 +19,8 @@ import { createBundleConfigs } from './bundle-config.js';
  *
  * @typedef {object} ChangeResult
  * @property {'js' | 'css' | 'none' | 'error'} kind - What the browser needs: a reload, a stylesheet swap, or nothing.
- * @property {string[]} [stylesheets] - For `css`, the changed paths under the CDN directory (`styles/...`).
+ * @property {string[]} [stylesheets] - For `css`, the changed paths under the CDN directory (`styles/...`), and the
+ *   `.bundled.css` files that inline them.
  * @property {string} [error] - For `error`, the build error, already formatted.
  * @property {number} ms - Time spent.
  */
@@ -109,9 +110,11 @@ export async function createComponentBuilder(options) {
 
   /**
    * Copies one source change into the merged tree. Stylesheets are also copied to the output (the build's
-   * generateStyles step); everything else waits for a rebuild.
+   * generateStyles step); the `.bundled.css` files that inline them, and everything else, wait for a rebuild.
    *
-   * @returns {Promise<{ kind: 'none' } | { kind: 'css', stylesheet: string } | { kind: 'js', relative: string }>}
+   * @returns {Promise<
+   *   { kind: 'none' } | { kind: 'css', stylesheet: string, source: string } | { kind: 'js', relative: string }
+   * >}
    */
   async function applyChange({ file }) {
     const located = locate(file);
@@ -140,10 +143,23 @@ export async function createComponentBuilder(options) {
         await mkdir(path.dirname(output), { recursive: true });
         await copyFile(target, output);
       }
-      return { kind: 'css', stylesheet: path.posix.join('styles', stylesheet.split(path.sep).join('/')) };
+      return {
+        kind: 'css',
+        stylesheet: path.posix.join('styles', stylesheet.split(path.sep).join('/')),
+        source: target,
+      };
     }
 
     return { kind: 'js', relative };
+  }
+
+  /** The `.bundled.css` outputs, as paths under the CDN directory, that inline any of these merged-tree sources. */
+  function bundledStylesheetsFor(metafile, sources) {
+    const wanted = new Set(sources.map(source => path.resolve(source)));
+    return Object.entries(metafile.outputs)
+      .filter(([output]) => output.endsWith('.bundled.css'))
+      .filter(([, { inputs }]) => Object.keys(inputs).some(input => wanted.has(path.resolve(input))))
+      .map(([output]) => path.relative(cdnDir, output).split(path.sep).join('/'));
   }
 
   /**
@@ -159,15 +175,21 @@ export async function createComponentBuilder(options) {
     for (const change of changes) applied.push({ change, ...(await applyChange(change)) });
 
     const scripts = applied.filter(entry => entry.kind === 'js');
-    const stylesheets = applied.filter(entry => entry.kind === 'css').map(entry => entry.stylesheet);
-    if (scripts.length === 0) {
-      return done(stylesheets.length ? { kind: 'css', stylesheets } : { kind: 'none' });
-    }
+    const styles = applied.filter(entry => entry.kind === 'css');
+    if (scripts.length === 0 && styles.length === 0) return done({ kind: 'none' });
 
     try {
       // A file added or removed may change the entry point set, which a context fixes at creation.
-      if (scripts.some(entry => entry.change.event !== 'change')) await createContexts();
-      await rebuildBundled();
+      if ([...scripts, ...styles].some(entry => entry.change.event !== 'change')) await createContexts();
+      const { metafile } = await rebuildBundled();
+      if (scripts.length === 0) {
+        // Pages load the `.bundled.css` files, so the swap has to name those as well as the file that changed.
+        const bundled = bundledStylesheetsFor(
+          metafile,
+          styles.map(entry => entry.source),
+        );
+        return done({ kind: 'css', stylesheets: [...styles.map(entry => entry.stylesheet), ...bundled] });
+      }
       unbundledDirty = true;
       if (options.manifest && scripts.some(entry => affectsManifest(entry.relative))) scheduleManifest();
       return done({ kind: 'js' });

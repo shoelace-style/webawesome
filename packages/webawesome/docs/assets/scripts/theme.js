@@ -38,11 +38,11 @@ async function updateTheme(value, isInitialLoad = false) {
   }
 
   // Handle site theme vs regular theme
-  let href = `/dist/styles/themes/${value}.css`;
+  let href = `/dist/styles/themes/${value}.bundled.css`;
 
   if (document.querySelector('wa-page')?.dataset.pageType === 'site') {
     brand = 'orange';
-    href = `/assets/styles/theme-site.css`;
+    href = `/assets/styles/theme-site.bundled.css`;
     palette = 'default';
     value = 'site';
   } else {
@@ -70,8 +70,8 @@ async function updateTheme(value, isInitialLoad = false) {
   const themeStylesheet = document.getElementById('theme-stylesheet');
 
   await doViewTransition(() => {
-    // Update the theme
-    if (themeStylesheet) {
+    // Update the theme. Assigning an unchanged href would fetch the stylesheet again.
+    if (themeStylesheet && themeStylesheet.getAttribute('href') !== href) {
       themeStylesheet.href = href;
     }
 

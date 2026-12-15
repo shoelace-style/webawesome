@@ -21,6 +21,44 @@
   <meta name="twitter:card" content="summary_large_image" />
 {% endif %}
 
+{# TODO: Figure out how to only load in dev #}
+{% raw %}
+  {% if isDev %}
+    <script src="/assets/scripts/hydration-errors.js"></script>
+    <link rel="stylesheet" href="/assets/styles/hydration-errors.css">
+  {% endif %}
+{% endraw %}
+
+<link rel="manifest" href="/manifest.json" />
+{# Products built on the docs swap these through an `appIcons` data object (`ico`, `svg`, `appleTouch`); a key left out keeps the Web Awesome icon. #}
+<link rel="icon" href="{{ appIcons.ico or '/assets/images/app-icons/favicon.ico' }}" sizes="any">
+<link rel="icon" href="{{ appIcons.svg or '/assets/images/app-icons/icon.svg' }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ appIcons.appleTouch or '/assets/images/app-icons/apple-touch-icon.png' }}">
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<!-- Some themes use fonts.bunny.net, preload just in case. Create also uses bunny. -->
+<link rel="preconnect" href="https://fonts.bunny.net">
+<script type="module" src="/dist/webawesome.ssr-loader.js"></script>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cera-round-pro-400.woff2" crossorigin>
+{% if pageClass == 'home' %}
+  <link rel="preload" as="image" type="image/svg+xml" href="/assets/images/bg-wa-pattern-light.svg" media="(prefers-color-scheme: light)">
+  <link rel="preload" as="image" type="image/svg+xml" href="/assets/images/bg-wa-pattern-dark.svg" media="(prefers-color-scheme: dark)">
+{% endif %}
+
+<!-- dont import webawesome.bundled.css as it breaks theming. -->
+<link rel="stylesheet" href="/dist/styles/layers.bundled.css" />
+<link rel="stylesheet" href="/dist/styles/native.bundled.css" />
+<link rel="stylesheet" href="/dist/styles/utilities.bundled.css" />
+
+{# Load themes from cookies so that we can give a proper SSR feel. #}
+{% raw %}
+  {% if req.cookies.webawesome_theme %}
+    <link id="theme-stylesheet" rel="stylesheet" href="/dist/styles/themes/{{ req.cookies.webawesome_theme }}.bundled.css" render="blocking" fetchpriority="high" />
+  {% else %}
+    <link id="theme-stylesheet" rel="stylesheet" href="/dist/styles/themes/default.bundled.css" render="blocking" fetchpriority="high" />
+  {% endif %}
+{% endraw %}
+
 {# Dark mode #}
 <script>
   // Because these are in a blocking script, need to use var to prevent errors when being re-run by turbo.
@@ -64,38 +102,6 @@
   }
 </script>
 
-{# TODO: Figure out how to only load in dev #}
-{% raw %}
-  {% if isDev %}
-    <script src="/assets/scripts/hydration-errors.js"></script>
-    <link rel="stylesheet" href="/assets/styles/hydration-errors.css">
-  {% endif %}
-{% endraw %}
-
-<link rel="manifest" href="/manifest.json" />
-{# Products built on the docs swap these through an `appIcons` data object (`ico`, `svg`, `appleTouch`); a key left out keeps the Web Awesome icon. #}
-<link rel="icon" href="{{ appIcons.ico or '/assets/images/app-icons/favicon.ico' }}" sizes="any">
-<link rel="icon" href="{{ appIcons.svg or '/assets/images/app-icons/icon.svg' }}" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{{ appIcons.appleTouch or '/assets/images/app-icons/apple-touch-icon.png' }}">
-
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<script type="module" src="/dist/webawesome.ssr-loader.js"></script>
-<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cera-round-pro-400.woff2" crossorigin>
-{% if pageClass == 'home' %}
-  <link rel="preload" as="image" type="image/svg+xml" href="/assets/images/bg-wa-pattern-light.svg" media="(prefers-color-scheme: light)">
-  <link rel="preload" as="image" type="image/svg+xml" href="/assets/images/bg-wa-pattern-dark.svg" media="(prefers-color-scheme: dark)">
-{% endif %}
-
-{# Load themes from cookies so that we can give a proper SSR feel. #}
-{% raw %}
-  {% if req.cookies.webawesome_theme %}
-    <link id="theme-stylesheet" rel="stylesheet" href="/dist/styles/themes/{{ req.cookies.webawesome_theme }}.css" render="blocking" fetchpriority="high" />
-  {% else %}
-    <link id="theme-stylesheet" rel="stylesheet" href="/dist/styles/themes/default.css" render="blocking" fetchpriority="high" />
-  {% endif %}
-{% endraw %}
-
-<link rel="stylesheet" href="/dist/styles/webawesome.css" />
 
 <script type="module">
   document.addEventListener('wa-discovery-complete', loadLayout)

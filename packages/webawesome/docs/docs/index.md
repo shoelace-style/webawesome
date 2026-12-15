@@ -26,7 +26,7 @@ The CDN is the fastest way to get started with Web Awesome. Just copy and paste 
 <link rel="stylesheet" href="{% cdnUrl 'styles/native.css' %}" />
 ```
 
-Prefer one line? `styles/webawesome.css` pulls in the theme, utility classes, and native styles together.
+Prefer one line? `styles/webawesome.css` pulls in the theme, utility classes, and native styles together. To load each stylesheet in a single request, see [bundled stylesheets](#bundled-stylesheets).
 
 Now you can [use any Web Awesome component](/docs/components)! Try putting a button on the page:
 
@@ -136,6 +136,29 @@ If you're self-hosting Web Awesome, you'll need to set up your pages to referenc
 ```
 
 If you choose to use a theme other than the default theme, be sure to add the corresponding class (e.g. `.wa-theme-awesome`) to your `<html>` element so that the class is applied.
+
+### Using Bundled Stylesheets {id=bundled-stylesheets}
+
+Web Awesome's stylesheets pull in shared files with `@import`. A browser only finds those files after it downloads the stylesheet that imports them, so a page loaded without a build tool fetches its styles in several rounds. `webawesome.css` alone turns into 27 requests, nested up to five levels deep.
+
+Every top-level stylesheet and every theme also ships as a `.bundled.css` file with its imports already inlined, so each one is a single request. They're available in both `dist` and `dist-cdn`.
+
+```html
+<!-- Option 1: use all Web Awesome styles -->
+<link rel="stylesheet" href="/dist/styles/webawesome.bundled.css" />
+
+<!-- Option 2: pick and choose styles -->
+<link rel="stylesheet" href="/dist/styles/themes/default.bundled.css" />
+<link rel="stylesheet" href="/dist/styles/utilities.bundled.css" />
+<link rel="stylesheet" href="/dist/styles/native.bundled.css" />
+```
+
+Each bundled file carries its own copy of the files it imports, so loading several of them repeats some shared styles. If you want everything, `webawesome.bundled.css` is the smallest way to get it. If you use a bundler like Webpack or Vite, it already inlines imports and the regular files are all you need.
+
+:::warning
+<strong>Bundled stylesheets are a stopgap and will most likely be removed in Web Awesome 4.</strong><br />
+The next major version is expected to fix stylesheet loading at the source. Plan to switch back to the regular file names when you upgrade.
+:::
 
 ### Setting the Base Path
 
