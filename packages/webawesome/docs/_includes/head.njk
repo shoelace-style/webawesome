@@ -5,8 +5,9 @@
 
 <title>{{ pageTitle }}</title>
 
-{# Skip canonical + OG on noindex: permalinked templates leak the template path as ogUrl. #}
-{% if not noindex %}
+{# Skip canonical + OG on noindex: permalinked templates leak the template path as ogUrl. `hasRuntimeOg` pages emit
+   their own canonical + OG per request (webawesome-app's Create creation pages). #}
+{% if not noindex and not hasRuntimeOg %}
   <link rel="canonical" href="{{ ogUrl }}" />
   <meta property="og:type" content="{{ ogType }}" />
   <meta property="og:url" content="{{ ogUrl }}" />
