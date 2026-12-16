@@ -309,19 +309,32 @@ h1.title wa-badge {
 figure.signpost {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--wa-space-s);
+  gap: var(--wa-space-xs);
 
   img {
-    border: var(--wa-border-style) var(--wa-border-width-m) var(--wa-color-surface-border);
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--wa-space-xl);
+    border-radius: var(--wa-border-radius-l);
+    background-color: var(--wa-color-surface-lowered);
+    object-fit: contain;
   }
 
   figcaption {
     color: var(--wa-color-text-quiet);
-    font-size: var(--wa-font-size-xs);
+    font-size: var(--wa-font-size-s);
     line-height: var(--wa-line-height-condensed);
-    text-align: center;
+  }
+}
+
+/* Side-by-side screenshots share one frame shape so their panels line up; stacked, each hugs its image */
+.wa-grid:has(> figure.signpost) {
+  container-type: inline-size;
+}
+
+@container (min-width: 24rem) {
+  .wa-grid > figure.signpost img {
+    aspect-ratio: 4 / 3;
   }
 }
 
