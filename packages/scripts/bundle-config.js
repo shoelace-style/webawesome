@@ -1,6 +1,6 @@
 import { replace } from 'esbuild-plugin-replace';
 import { globby } from 'globby';
-import { join, posix } from 'node:path';
+import { join, posix, relative } from 'node:path';
 
 /**
  * The two esbuild configs every build uses: `bundled` (dist-cdn, dependencies inlined) and `unbundled` (dist,
@@ -57,6 +57,21 @@ export async function createBundleConfigs({
 
 /** Every entry point. IMPORTANT: entry points MUST be mapped in package.json => exports. */
 export async function getEntryPoints(rootDir) {
+  const srcDir = join(rootDir, 'src');
+
+  // src/styles/themes/awesome.css -> { in: ..., out: 'styles/themes/awesome.bundled' }
+  // `out` is relative to outdir with no extension, esbuild adds .css
+  const bundledStylesheets = (
+    await globby([
+      posix.join(rootDir, 'src/styles/*.css'),
+      posix.join(rootDir, 'src/styles/themes/*.css'),
+      `!${posix.join(rootDir, 'src/styles/**/*.bundled.css')}`,
+    ])
+  ).map(file => ({
+    in: file,
+    out: relative(srcDir, file).replace(/\.css$/, '.bundled'),
+  }));
+
   return [
     // Utilities
     join(rootDir, 'src/webawesome.ts'),
@@ -75,5 +90,7 @@ export async function getEntryPoints(rootDir) {
     ...(await globby(posix.join(rootDir, 'src/ssr/**/!(*.test).ts'))),
     // React wrappers
     ...(await globby(posix.join(rootDir, 'src/react/**/*.ts'))),
+    // Bundled stylesheets
+    ...bundledStylesheets,
   ];
 }

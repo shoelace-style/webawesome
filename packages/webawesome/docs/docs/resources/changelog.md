@@ -39,6 +39,9 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 :::added
 
 - Added version 3.1.0 of the [official Web Awesome Figma Design Kit](/docs/resources/figma)
+- Added [bundled stylesheets](/docs/#bundled-stylesheets), which load in one request instead of a chain of `@import`s. These are a stopgap and will most likely be removed in Web Awesome 4. [pr:3144]
+  - `styles/{layers,native,utilities,webawesome}.bundled.css`
+  - `styles/themes/*.bundled.css` for every free and Pro theme
 
 :::
 
