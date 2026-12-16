@@ -65,6 +65,9 @@ export async function getEntryPoints(rootDir) {
     await globby([
       posix.join(rootDir, 'src/styles/*.css'),
       posix.join(rootDir, 'src/styles/themes/*.css'),
+      posix.join(rootDir, 'src/styles/color/palettes/*.css'),
+      // Shared rules that every palette imports, this file does nothing on its own
+      `!${posix.join(rootDir, 'src/styles/color/palettes/base.css')}`,
       `!${posix.join(rootDir, 'src/styles/**/*.bundled.css')}`,
     ])
   ).map(file => ({

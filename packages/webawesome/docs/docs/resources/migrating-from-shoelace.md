@@ -134,7 +134,7 @@ Or, with a CDN:
 ```diff
 - <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2/cdn/themes/light.css" />
 - <script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2/cdn/shoelace-autoloader.js"></script>
-+ <link rel="stylesheet" href="{% cdnUrl 'styles/webawesome.css' %}">
++ <link rel="stylesheet" href="{% cdnUrl 'styles/webawesome.bundled.css' %}">
 + <script type="module" src="{% cdnUrl 'webawesome.loader.js' %}"></script>
 ```
 

@@ -49,7 +49,7 @@ Add the stylesheet and component loader to your layout's `<head>`:
 
 ```html
 <head>
-  <link href="{{ "/webawesome/dist-cdn/styles/webawesome.css" | url }}" rel="stylesheet">
+  <link href="{{ "/webawesome/dist-cdn/styles/webawesome.bundled.css" | url }}" rel="stylesheet">
   <script type="module" src="{{ "/webawesome/dist-cdn/webawesome.loader.js" | url }}"></script>
 </head>
 ```
@@ -125,7 +125,7 @@ Update your layout to use the SSR loader instead of the default loader:
 
 ```html
 <head>
-  <link href="{{ "/webawesome/dist-cdn/styles/webawesome.css" | url }}" rel="stylesheet">
+  <link href="{{ "/webawesome/dist-cdn/styles/webawesome.bundled.css" | url }}" rel="stylesheet">
   <script type="module" src="{{ "/webawesome/dist-cdn/webawesome.ssr-loader.js" | url }}"></script>
 </head>
 ```

@@ -25,7 +25,7 @@ app.get('/', (req, res) => {
     <!doctype html>
     <html>
       <head>
-        <link rel="stylesheet" href="{% cdnUrl 'styles/webawesome.css' %}" />
+        <link rel="stylesheet" href="{% cdnUrl 'styles/webawesome.bundled.css' %}" />
         <script type="module" src="{% cdnUrl 'webawesome.loader.js' %}"></script>
       </head>
       <body>
@@ -46,7 +46,7 @@ The key piece is loading Web Awesome's stylesheet and loader in your `<head>`:
 
 ```html
 <head>
-  <link rel="stylesheet" href="{% cdnUrl 'styles/webawesome.css' %}" />
+  <link rel="stylesheet" href="{% cdnUrl 'styles/webawesome.bundled.css' %}" />
   <script type="module" src="{% cdnUrl 'webawesome.loader.js' %}"></script>
 </head>
 ```
@@ -117,7 +117,7 @@ app.get('/', (req, res) => {
     <!doctype html>
     <html>
       <head>
-        <link rel="stylesheet" href="{% cdnUrl 'styles/webawesome.css' %}" />
+        <link rel="stylesheet" href="{% cdnUrl 'styles/webawesome.bundled.css' %}" />
         <script type="module" src="{% cdnUrl 'webawesome.loader.js' %}"></script>
       </head>
       <body>

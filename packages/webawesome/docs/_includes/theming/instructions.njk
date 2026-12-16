@@ -82,8 +82,8 @@
     </wa-callout>
     <div class="free-instructions">
       <p>To use these choices, add the following stylesheets from the CDN:</p>
-      <pre><code id="stylesheet-cdn-links" class="language-html" data-dynamic-snippet>&lt;link rel="stylesheet" href="{% cdnUrl 'styles/themes/' %}__THEME__.css" /&gt;__OPT_PALETTE_LINK_START__
-&lt;link rel="stylesheet" href="{% cdnUrl 'styles/color/palettes/' %}__PALETTE__.css" /&gt;__OPT_PALETTE_LINK_END__</code></pre>
+      <pre><code id="stylesheet-cdn-links" class="language-html" data-dynamic-snippet>&lt;link rel="stylesheet" href="{% cdnUrl 'styles/themes/' %}__THEME__.bundled.css" /&gt;__OPT_PALETTE_LINK_START__
+&lt;link rel="stylesheet" href="{% cdnUrl 'styles/color/palettes/' %}__PALETTE__.bundled.css" /&gt;__OPT_PALETTE_LINK_END__</code></pre>
       <p>Then, apply the following classes to the <code>&lt;html&gt;</code> element:</p>
       <pre><code class="html-classes language-html" data-dynamic-snippet>&lt;html class="wa-theme-__THEME____OPT_PALETTE_CLASS_START__ wa-palette-__PALETTE____OPT_PALETTE_CLASS_END____OPT_BRAND_START__ wa-brand-__BRAND____OPT_BRAND_END____OPT_NEUTRAL_START__ wa-neutral-__NEUTRAL____OPT_NEUTRAL_END____OPT_SUCCESS_START__ wa-success-__SUCCESS____OPT_SUCCESS_END____OPT_WARNING_START__ wa-warning-__WARNING____OPT_WARNING_END____OPT_DANGER_START__ wa-danger-__DANGER____OPT_DANGER_END__"&gt;</code></pre>
     </div>
@@ -99,8 +99,8 @@ import '@awesome.me/webawesome/dist/styles/color/palettes/__PALETTE__.css';__OPT
 
   <wa-tab-panel name="self-hosted">
     <p>If you're self-hosting Web Awesome, include the following stylesheets from your server:</p>
-    <pre><code id="stylesheet-dist-links" class="language-html" data-dynamic-snippet>&lt;link rel="stylesheet" href="/dist/styles/themes/__THEME__.css" /&gt;__OPT_PALETTE_LINK_START__
-&lt;link rel="stylesheet" href="/dist/styles/color/palettes/__PALETTE__.css" /&gt;__OPT_PALETTE_LINK_END__</code></pre>
+    <pre><code id="stylesheet-dist-links" class="language-html" data-dynamic-snippet>&lt;link rel="stylesheet" href="/dist/styles/themes/__THEME__.bundled.css" /&gt;__OPT_PALETTE_LINK_START__
+&lt;link rel="stylesheet" href="/dist/styles/color/palettes/__PALETTE__.bundled.css" /&gt;__OPT_PALETTE_LINK_END__</code></pre>
     <p>Then, apply the following classes to the <code>&lt;html&gt;</code> element:</p>
     <pre><code class="html-classes language-html" data-dynamic-snippet>&lt;html class="wa-theme-__THEME____OPT_PALETTE_CLASS_START__ wa-palette-__PALETTE____OPT_PALETTE_CLASS_END____OPT_BRAND_START__ wa-brand-__BRAND____OPT_BRAND_END____OPT_NEUTRAL_START__ wa-neutral-__NEUTRAL____OPT_NEUTRAL_END____OPT_SUCCESS_START__ wa-success-__SUCCESS____OPT_SUCCESS_END____OPT_WARNING_START__ wa-warning-__WARNING____OPT_WARNING_END____OPT_DANGER_START__ wa-danger-__DANGER____OPT_DANGER_END__"&gt;</code></pre>
   </wa-tab-panel>

@@ -184,7 +184,7 @@ icon names.
 To load from the CDN, add these two tags to \`<head>\`:
 
 \`\`\`html
-<link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@${packageData.version}/styles/webawesome.css" />
+<link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@${packageData.version}/styles/webawesome.bundled.css" />
 <script type="module" src="https://ka-f.webawesome.com/webawesome@${packageData.version}/webawesome.loader.js"></script>
 \`\`\`
 

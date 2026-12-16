@@ -71,7 +71,7 @@ layout: page
 </wa-callout>
 {% endmarkdown %}
         {% else %}
-        {% set themeCdnUrl %}{% cdnUrl 'styles/themes/' %}{{ theme.filename }}{% endset %}
+        {% set themeCdnUrl %}{% cdnUrl 'styles/themes/' %}{{ theme.filename | replace('.css', '.bundled.css') }}{% endset %}
 {% markdown %}
 To use this theme, add the theme's stylesheet from the CDN:
 
@@ -111,7 +111,7 @@ Then apply the following classes to the `<html>` element:
 If you're self-hosting Web Awesome, include the theme's stylesheet from your server:
 
 ```html
-<link rel="stylesheet" href="/dist/styles/themes/{{ theme.filename }}">
+<link rel="stylesheet" href="/dist/styles/themes/{{ theme.filename | replace('.css', '.bundled.css') }}">
 ```
 
 Then apply the following classes to the `<html>` element:
