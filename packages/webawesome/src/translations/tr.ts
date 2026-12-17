@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'ÖÖ',
   apply: 'Uygula',
   autosizeColumn: 'Sütunu otomatik boyutlandır',
+  back: 'Geri',
   blockquote: 'Alıntı bloğu',
   bold: 'Kalın',
   bulletList: 'Madde işaretli liste',

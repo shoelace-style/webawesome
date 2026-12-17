@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'पूर्वाह्न',
   apply: 'लागू करें',
   autosizeColumn: 'कॉलम का आकार स्वतः समायोजित करें',
+  back: 'वापस',
   blockquote: 'उद्धरण ब्लॉक',
   bold: 'बोल्ड',
   bulletList: 'बुलेट सूची',

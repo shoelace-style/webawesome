@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'AM',
   apply: 'Anvend',
   autosizeColumn: 'Tilpas kolonnebredde automatisk',
+  back: 'Tilbage',
   blockquote: 'Citat',
   bold: 'Fed',
   bulletList: 'Punktopstilling',

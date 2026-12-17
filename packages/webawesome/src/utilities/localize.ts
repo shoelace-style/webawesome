@@ -42,6 +42,7 @@ export interface Translation extends DefaultTranslation {
   am: string;
   apply: string;
   autosizeColumn: string;
+  back: string;
   blockquote: string;
   bold: string;
   bulletList: string;

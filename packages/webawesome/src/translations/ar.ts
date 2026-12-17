@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'ص',
   apply: 'تطبيق',
   autosizeColumn: 'ملاءمة حجم العمود تلقائيًا',
+  back: 'رجوع',
   blockquote: 'اقتباس',
   bold: 'غامق',
   bulletList: 'قائمة نقطية',

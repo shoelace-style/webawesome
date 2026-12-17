@@ -16,6 +16,7 @@ const translation: Translation = {
   am: 'FM',
   apply: 'Verkställ',
   autosizeColumn: 'Anpassa kolumnbredd',
+  back: 'Tillbaka',
   blockquote: 'Blockcitat',
   bold: 'Fetstil',
   bulletList: 'Punktlista',
