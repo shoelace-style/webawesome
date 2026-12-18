@@ -1,4 +1,47 @@
+import type { ImportManifest } from '../import-manifest.js';
 import { getBasePath } from './base-path.js';
+
+let importManifest: ImportManifest | undefined;
+const preloadedFiles = new Set<string>();
+
+/**
+ * Tells the autoloader which files each component imports. The loader entry points call this with the list the build
+ * generates. The list is only a hint: without it, or in a browser without `modulepreload`, components still load.
+ */
+export function setImportManifest(manifest: ImportManifest) {
+  importManifest = manifest;
+}
+
+/**
+ * Asks the browser to fetch a component's chunks now. Otherwise it only finds out about them once the component's
+ * entry point has arrived, which costs a round trip. The files are fetched, not run: the `import()` that follows still
+ * decides what runs and in which order.
+ */
+function preloadImports(tagWithoutPrefix: string) {
+  const indexes = importManifest?.components[tagWithoutPrefix];
+
+  if (!indexes || !document.createElement('link').relList?.supports?.('modulepreload')) {
+    return;
+  }
+
+  for (const index of indexes) {
+    const file = importManifest!.files[index];
+
+    if (!file || preloadedFiles.has(file)) {
+      continue;
+    }
+
+    preloadedFiles.add(file);
+
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.href = getBasePath(file);
+    // The module stays in the browser's module map, so the element has no use once the fetch settles
+    link.addEventListener('load', () => link.remove());
+    link.addEventListener('error', () => link.remove());
+    document.head.append(link);
+  }
+}
 
 const observer = new MutationObserver(mutations => {
   for (const { addedNodes } of mutations) {
@@ -89,14 +132,12 @@ function register(tagName: string): Promise<void> {
   const tagWithoutPrefix = tagName.replace(/^wa-/i, '');
   const path = getBasePath(`components/${tagWithoutPrefix}/${tagWithoutPrefix}.js`);
 
+  preloadImports(tagWithoutPrefix);
+
   // Register it
   return new Promise((resolve, reject) => {
-    import(path)
-      .then(() => resolve()).catch(() => reject(new Error(`Unable to autoload <${tagName}> from ${path}`)));
+    import(path).then(() => resolve()).catch(() => reject(new Error(`Unable to autoload <${tagName}> from ${path}`)));
   });
-}
-
-function importFlat (componentName) {
 }
 
 let _timeout = 2000;

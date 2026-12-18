@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import open from 'open';
 import ora from 'ora';
 import copy from 'recursive-copy';
-import { createBundleConfigs, getUnprefixedComponentNames } from './bundle-config.js';
+import { createBundleConfigs } from './bundle-config.js';
 import { generateDocs } from './docs.js';
 import { SimulateWebAwesomeApp } from './eleventy/utils/simulate-webawesome-app.js';
 import { generateLlmsTxtFile } from './llms.js';
@@ -27,10 +27,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 let litRenderString = str => str;
 
 const spinner = ora();
-
-/**
- * @type {Record<string, import("esbuild").BuildContext>}
- */
 let buildContexts = {
   bundledContext: {},
   unbundledContext: {},
@@ -285,36 +281,26 @@ export async function build(options = {}) {
   async function generateBundle() {
     spinner.start('Bundling with esbuild');
 
-    const rootDir = process.env.ROOT_DIR || '.'
     const { bundled: config, unbundled: unbundledConfig } = await createBundleConfigs({
-      rootDir,
+      rootDir: process.env.ROOT_DIR || '.',
       cdnDir: getCdnDir(),
       distDir: getDistDir(),
       version,
       conditions: isDeveloping ? ['development'] : [],
     });
 
-    /**
-     * @type {Awaited<ReturnType<import("esbuild")["build"]>>[]}
-     */
-    let builds = []
     try {
       if (isDeveloping) {
         buildContexts.bundledContext = await esbuild.context(config);
         buildContexts.unbundledContext = await esbuild.context(unbundledConfig);
 
-        builds = await Promise.all([
-          buildContexts.bundledContext.rebuild(),
-          buildContexts.unbundledContext.rebuild(),
-        ])
+        await buildContexts.bundledContext.rebuild();
+        await buildContexts.unbundledContext.rebuild();
       } else {
         // One-time build for production
-        builds = await Promise.all([
-          esbuild.build(config),
-          esbuild.build(unbundledConfig)
-        ])
+        await esbuild.build(config);
+        await esbuild.build(unbundledConfig);
       }
-
     } catch (error) {
       spinner.fail();
       console.log(chalk.red(`\n${error}`));
@@ -324,69 +310,6 @@ export async function build(options = {}) {
     }
 
     spinner.succeed();
-
-    const unprefixedComponentNames = await getUnprefixedComponentNames(rootDir)
-
-    builds.forEach((build, index) => {
-      let outDir = ""
-
-      if (index === 0) { outDir = "dist-cdn" }
-      if (index === 1) { outDir = "dist" }
-
-      const manifest = {
-        components: {},
-      }
-
-      const replacementRegex = new RegExp("^" + outDir)
-      const stripOutDir = (str) => str.replace(replacementRegex, "")
-
-      for (const componentName of unprefixedComponentNames) {
-        const file = join(outDir, "components", componentName, componentName + ".js")
-        const output = build.metafile.outputs[file]
-
-        if (!output) { continue }
-
-        // Now we need to walk every import, and find the imports imports (recurse through the tree of imports)
-        manifest.components[componentName] = {
-          imports: [...findAllImports(build.metafile.outputs, output, stripOutDir)]
-        }
-      }
-
-      fs.writeFileSync(join(getDistDir(), `build-${index}.json`), JSON.stringify(manifest, null, 2))
-    })
-
-    return Promise.resolve()
-  }
-
-  function findAllImports (outputs, output, transformPath = () => {}) {
-    const stack = output.imports
-    const imports = new Set()
-
-    let current = null
-
-    while (current = stack.pop()) {
-      /**
-       * @type {{
-         path: string,
-         kind: "import-statement" | "dynamic-import"
-       }}
-       */
-      const currentOutput = outputs[current.path]
-
-      if (!currentOutput) {
-        continue
-      }
-
-      if (currentOutput?.imports?.length) {
-        stack.concat(currentOutput.imports)
-      }
-
-      if (current.kind === "import-statement") {
-        imports.add(transformPath(current.path))
-      }
-    }
-
-    return imports
   }
 
   /**
