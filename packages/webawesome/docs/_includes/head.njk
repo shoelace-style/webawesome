@@ -79,23 +79,41 @@
 <link rel="apple-touch-icon" href="{{ appIcons.appleTouch or '/assets/images/app-icons/apple-touch-icon.png' }}">
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<script type="module" src="/dist/webawesome.ssr-loader.js"></script>
+<link rel="preconnect" href="https://ka-p.fontawesome.com" crossorigin>
+
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.10/+esm">
+
+<!-- dynamically fetched, change this if we ever change our site icon set -->
+<link rel="modulepreload" href="/dist/components/icon/library.system.regular.js">
+
+{#
+  Font Preloads
+  No, crossorigin is not a mistake.
+  - Always include crossorigin: Font fetches use anonymous CORS, even for same-origin files. Omitting it can trigger a duplicate download or cause the preload to be ignored.
+#}
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cera-round-pro-500.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cera-round-pro-700.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cera-round-pro-400.woff2" crossorigin>
 {% if pageClass == 'home' %}
-  <link rel="preload" as="image" type="image/svg+xml" href="/assets/images/bg-wa-pattern-light.svg" media="(prefers-color-scheme: light)">
-  <link rel="preload" as="image" type="image/svg+xml" href="/assets/images/bg-wa-pattern-dark.svg" media="(prefers-color-scheme: dark)">
+  <link rel="preload" as="image" type="image/svg+xml" href="/assets/images/bg-wa-pattern-light.svg" media="(prefers-color-scheme: light)" fetchpriority="high">
+  <link rel="preload" as="image" type="image/svg+xml" href="/assets/images/bg-wa-pattern-dark.svg" media="(prefers-color-scheme: dark)" fetchpriority="high">
 {% endif %}
+
+{# used by site and docs.css, inlined here so that `@import()` doesn't have too bad of an effect. #}
+<link rel="stylesheet" href="/assets/styles/cera-typeface.css">
+
+<script type="module" src="/dist/webawesome.ssr-loader.js"></script>
 
 {# Load themes from cookies so that we can give a proper SSR feel. #}
 {% raw %}
   {% if req.cookies.webawesome_theme %}
-    <link id="theme-stylesheet" rel="stylesheet" href="/dist/styles/themes/{{ req.cookies.webawesome_theme }}.css" render="blocking" fetchpriority="high" />
+    <link id="theme-stylesheet" rel="stylesheet" href="/dist/styles/themes/{{ req.cookies.webawesome_theme }}.bundled.css" render="blocking" fetchpriority="high" />
   {% else %}
-    <link id="theme-stylesheet" rel="stylesheet" href="/dist/styles/themes/default.css" render="blocking" fetchpriority="high" />
+    <link id="theme-stylesheet" rel="stylesheet" href="/dist/styles/themes/default.bundled.css" render="blocking" fetchpriority="high" />
   {% endif %}
 {% endraw %}
 
-<link rel="stylesheet" href="/dist/styles/webawesome.css" />
+<link rel="stylesheet" href="/dist/styles/webawesome.bundled.css" />
 
 <script type="module">
   document.addEventListener('wa-discovery-complete', loadLayout)

@@ -1,8 +1,10 @@
 // Search data
-const version = document.documentElement.getAttribute('data-version') || '';
+// `import.meta.resolve` applies the page's import map. Where the server adds one (webawesome-app), it answers with a
+// content-hashed URL that is cached until the index changes; everywhere else it answers with the URL as written.
+const searchUrl = import.meta.resolve?.('/search.json') ?? '/search.json';
 const res = await Promise.all([
   import('https://cdn.jsdelivr.net/npm/minisearch@7/+esm'),
-  fetch(`/search.json?v=${version}`),
+  fetch(searchUrl),
   import('/assets/scripts/track.js').catch(() => null),
 ]);
 const MiniSearch = res[0].default;

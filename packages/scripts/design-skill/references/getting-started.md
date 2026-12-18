@@ -27,7 +27,7 @@ find rather than resetting the theme.
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@<version>/styles/webawesome.css" />
+    <link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@<version>/styles/webawesome.bundled.css" />
     <script type="module" src="https://ka-f.webawesome.com/webawesome@<version>/webawesome.loader.js"></script>
     <style>
       wa-page {
@@ -57,7 +57,7 @@ find rather than resetting the theme.
 </html>
 ```
 
-The two lines in `<head>` load everything the skill uses: `webawesome.css` (the default theme, utility
+The two lines in `<head>` load everything the skill uses: `webawesome.bundled.css` (the default theme, utility
 classes, native styles, and the `html`/`body` reset for `<wa-page>`) and the loader, which registers
 components as they appear. Replace `<version>` with the installed version (this skill's `metadata.version`
 in SKILL.md). With npm instead of the CDN, import `@awesome.me/webawesome/dist/styles/webawesome.css` and
@@ -66,7 +66,7 @@ each component you use; see `references/installation.md` in the `webawesome` ski
 In a sandbox that loads files only from allowlisted hosts, such as a Claude.ai artifact, the
 `ka-f.webawesome.com` lines fail silently and the page renders unstyled. If the sandbox allows jsDelivr, as
 Claude.ai does, load the same files from there instead:
-`https://cdn.jsdelivr.net/npm/@awesome.me/webawesome@<version>/dist-cdn/styles/webawesome.css` and
+`https://cdn.jsdelivr.net/npm/@awesome.me/webawesome@<version>/dist-cdn/styles/webawesome.bundled.css` and
 `https://cdn.jsdelivr.net/npm/@awesome.me/webawesome@<version>/dist-cdn/webawesome.loader.js`. Keep the loader's
 `<script src>` tag, because the loader finds its base path from it. For icons, add a second module script that
 imports `setIconPath` from that loader URL and calls

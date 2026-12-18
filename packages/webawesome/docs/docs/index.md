@@ -16,17 +16,17 @@ The CDN is the fastest way to get started with Web Awesome. Just copy and paste 
 
 ```html
 <!-- Required: default theme + autoloader -->
-<link rel="stylesheet" href="{% cdnUrl 'styles/themes/default.css' %}" />
+<link rel="stylesheet" href="{% cdnUrl 'styles/themes/default.bundled.css' %}" />
 <script type="module" src="{% cdnUrl 'webawesome.loader.js' %}"></script>
 
 <!-- Recommended: utility classes ("CSS Utilities") -->
-<link rel="stylesheet" href="{% cdnUrl 'styles/utilities.css' %}" />
+<link rel="stylesheet" href="{% cdnUrl 'styles/utilities.bundled.css' %}" />
 
 <!-- Optional: CSS reset ("Native Styles") -->
-<link rel="stylesheet" href="{% cdnUrl 'styles/native.css' %}" />
+<link rel="stylesheet" href="{% cdnUrl 'styles/native.bundled.css' %}" />
 ```
 
-Prefer one line? `styles/webawesome.css` pulls in the theme, utility classes, and native styles together.
+Prefer one line? `styles/webawesome.bundled.css` includes the theme, utility classes, and native styles together. To learn how the `.bundled.css` files differ from the regular ones, see [bundled stylesheets](#bundled-stylesheets).
 
 Now you can [use any Web Awesome component](/docs/components)! Try putting a button on the page:
 
@@ -45,7 +45,7 @@ Some tools that render HTML in a sandbox, such as Claude.ai artifacts, load file
 ```html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@awesome.me/webawesome@{{ package.version }}/dist-cdn/styles/webawesome.css"
+  href="https://cdn.jsdelivr.net/npm/@awesome.me/webawesome@{{ package.version }}/dist-cdn/styles/webawesome.bundled.css"
 />
 <script
   type="module"
@@ -117,25 +117,51 @@ Use `dist-cdn` if you're loading directly in the browser or from a CDN. Use `dis
 
 ### Adding Styles
 
-If you're self-hosting Web Awesome, you'll need to set up your pages to reference any necessary styles. You can do so by referencing `webawesome.css`, or you can pick and choose specific stylesheets you'd like to use.
+If you're self-hosting Web Awesome, you'll need to set up your pages to reference any necessary styles. You can do so by referencing `webawesome.bundled.css`, or you can pick and choose specific stylesheets you'd like to use.
 
 ```html
 <!-- Option 1: use all Web Awesome styles -->
-<link rel="stylesheet" href="/dist/styles/webawesome.css" />
+<link rel="stylesheet" href="/dist/styles/webawesome.bundled.css" />
 
 <!-- Option 2: pick and choose styles -->
 
 <!-- Required: theme -->
-<link rel="stylesheet" href="/dist/styles/themes/default.css" />
+<link rel="stylesheet" href="/dist/styles/themes/default.bundled.css" />
 
 <!-- Recommended: utility classes ("CSS Utilities") -->
-<link rel="stylesheet" href="/dist/styles/utilities.css" />
+<link rel="stylesheet" href="/dist/styles/utilities.bundled.css" />
 
 <!-- Optional: CSS reset ("Native Styles") -->
-<link rel="stylesheet" href="/dist/styles/native.css" />
+<link rel="stylesheet" href="/dist/styles/native.bundled.css" />
 ```
 
 If you choose to use a theme other than the default theme, be sure to add the corresponding class (e.g. `.wa-theme-awesome`) to your `<html>` element so that the class is applied.
+
+### Using Bundled Stylesheets {id=bundled-stylesheets}
+
+Web Awesome's stylesheets pull in shared files with `@import`. A browser only finds those files after it downloads the stylesheet that imports them, so a page loaded without a build tool fetches its styles in several rounds. `webawesome.css` alone turns into 27 requests, nested up to five levels deep.
+
+Every top-level stylesheet, [theme](/docs/themes), and [color palette](/docs/color-palettes) also ships as a `.bundled.css` file with Web Awesome's own imports already inlined, so its styles load in a single request. Themes that use web fonts still load those separately from Bunny Fonts. Bundled files are available in both `dist` and `dist-cdn`, but not in [hosted projects](/workspaces).
+
+```html
+<!-- Option 1: use all Web Awesome styles -->
+<link rel="stylesheet" href="/dist/styles/webawesome.bundled.css" />
+
+<!-- Option 2: pick and choose styles -->
+<link rel="stylesheet" href="/dist/styles/themes/default.bundled.css" />
+<link rel="stylesheet" href="/dist/styles/utilities.bundled.css" />
+<link rel="stylesheet" href="/dist/styles/native.bundled.css" />
+
+<!-- Optional: a color palette other than the theme's own -->
+<link rel="stylesheet" href="/dist/styles/color/palettes/bright.bundled.css" />
+```
+
+Each bundled file inlines all the files it imports, so loading several of them repeats shared styles and will result in more bytes as you're duplicating already loaded files. If you want everything, `webawesome.bundled.css` is the smallest way to get it. If you use a bundler like Webpack or Vite, it already inlines imports and the regular files are all you need, and you do not need to use the `.bundled` css files.
+
+:::warning
+<strong>Bundled stylesheets are a stopgap and will most likely be removed in Web Awesome 4.</strong><br />
+The next major version is expected to fix stylesheet loading at the source. Plan to switch back to the regular file names when you upgrade.
+:::
 
 ### Setting the Base Path
 

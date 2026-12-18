@@ -54,14 +54,14 @@ import '@awesome.me/webawesome/dist/styles/native.css';
 To use all Web Awesome styles (including [utilities](/docs/utilities/)), include the following stylesheet in your project:
 
 ```html
-<link rel="stylesheet" href="/dist/styles/webawesome.css" />
+<link rel="stylesheet" href="/dist/styles/webawesome.bundled.css" />
 ```
 
 Or, if you only want styles for native elements, include a theme and native styles individually:
 
 ```html
-<link rel="stylesheet" href="/dist/styles/themes/default.css" />
-<link rel="stylesheet" href="/dist/styles/native.css" />
+<link rel="stylesheet" href="/dist/styles/themes/default.bundled.css" />
+<link rel="stylesheet" href="/dist/styles/native.bundled.css" />
 ```
 
 {% endmarkdown %}

@@ -793,7 +793,7 @@ Hosted projects and the autoloader load components on demand. For CDN, self-host
 - **Style the inside of a component with \`::part()\`** and its documented CSS custom properties. Shadow DOM blocks
   ordinary selectors.
 - **In a Claude.ai artifact, load from jsDelivr.** Its Content Security Policy blocks \`ka-f.webawesome.com\`, so the
-  page renders unstyled with no error, but it allows jsDelivr. Load \`styles/webawesome.css\` and
+  page renders unstyled with no error, but it allows jsDelivr. Load \`styles/webawesome.bundled.css\` and
   \`webawesome.loader.js\` from
   \`https://cdn.jsdelivr.net/npm/@awesome.me/webawesome@${packageData.version || '0.0.0'}/dist-cdn/\`, keep the loader's
   \`<script src>\` tag, and for icons add a second module script that imports \`setIconPath\` from that loader and

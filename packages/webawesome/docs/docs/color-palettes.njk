@@ -69,7 +69,7 @@ hasOutline: false
 </wa-callout>
 {% endmarkdown %}
         {% else %}
-        {% set paletteCdnUrl %}{% cdnUrl 'styles/color/palettes/' %}{{ palette.filename }}{% endset %}
+        {% set paletteCdnUrl %}{% cdnUrl 'styles/color/palettes/' %}{{ palette.filename | replace('.css', '.bundled.css') }}{% endset %}
 {% markdown %}
 To use this palette, add the palette's stylesheet from the CDN:
 
@@ -107,7 +107,7 @@ Then, apply the following class to the `<html>` element:
 If you're self-hosting Web Awesome, include the palette's stylesheet from your server:
 
 ```html
-<link rel="stylesheet" href="/dist/styles/color/palettes/{{ palette.filename }}">
+<link rel="stylesheet" href="/dist/styles/color/palettes/{{ palette.filename | replace('.css', '.bundled.css') }}">
 ```
 
 Then, apply the following class to the `<html>` element:
