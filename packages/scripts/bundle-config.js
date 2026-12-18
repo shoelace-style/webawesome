@@ -1,6 +1,6 @@
 import { replace } from 'esbuild-plugin-replace';
 import { globby } from 'globby';
-import { join, posix } from 'node:path';
+import { join, posix, basename } from 'node:path';
 
 /**
  * The two esbuild configs every build uses: `bundled` (dist-cdn, dependencies inlined) and `unbundled` (dist,
@@ -24,6 +24,7 @@ export async function createBundleConfigs({
   versionReplace = true,
 }) {
   const currentYear = new Date().getFullYear();
+
   const bundled = {
     conditions,
     format: 'esm',
@@ -41,6 +42,7 @@ export async function createBundleConfigs({
       js: `/*! Copyright ${currentYear} Fonticons, Inc. - https://webawesome.com/license */`,
     },
     plugins: versionReplace ? [replace({ __WEBAWESOME_VERSION__: version })] : [],
+    metafile: true,
   };
 
   const unbundled = {
@@ -53,6 +55,15 @@ export async function createBundleConfigs({
   };
 
   return { bundled, unbundled };
+}
+
+/**
+ * This doesn't use CEM components because CEM can be slow and doing this within esbuild is much easier as we can infer components paths via `./src/components/*`
+ */
+export async function getUnprefixedComponentNames (rootDir) {
+  const dirs = (await globby(join(rootDir, 'src/components/*'), {onlyDirectories: true}))
+    .map((dirName) => basename(dirName))
+  return dirs
 }
 
 /** Every entry point. IMPORTANT: entry points MUST be mapped in package.json => exports. */

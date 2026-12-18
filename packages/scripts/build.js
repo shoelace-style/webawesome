@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import open from 'open';
 import ora from 'ora';
 import copy from 'recursive-copy';
-import { createBundleConfigs } from './bundle-config.js';
+import { createBundleConfigs, getUnprefixedComponentNames } from './bundle-config.js';
 import { generateDocs } from './docs.js';
 import { SimulateWebAwesomeApp } from './eleventy/utils/simulate-webawesome-app.js';
 import { generateLlmsTxtFile } from './llms.js';
@@ -27,6 +27,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 let litRenderString = str => str;
 
 const spinner = ora();
+
+/**
+ * @type {Record<string, import("esbuild").BuildContext>}
+ */
 let buildContexts = {
   bundledContext: {},
   unbundledContext: {},
@@ -281,26 +285,36 @@ export async function build(options = {}) {
   async function generateBundle() {
     spinner.start('Bundling with esbuild');
 
+    const rootDir = process.env.ROOT_DIR || '.'
     const { bundled: config, unbundled: unbundledConfig } = await createBundleConfigs({
-      rootDir: process.env.ROOT_DIR || '.',
+      rootDir,
       cdnDir: getCdnDir(),
       distDir: getDistDir(),
       version,
       conditions: isDeveloping ? ['development'] : [],
     });
 
+    /**
+     * @type {Awaited<ReturnType<import("esbuild")["build"]>>[]}
+     */
+    let builds = []
     try {
       if (isDeveloping) {
         buildContexts.bundledContext = await esbuild.context(config);
         buildContexts.unbundledContext = await esbuild.context(unbundledConfig);
 
-        await buildContexts.bundledContext.rebuild();
-        await buildContexts.unbundledContext.rebuild();
+        builds = await Promise.all([
+          buildContexts.bundledContext.rebuild(),
+          buildContexts.unbundledContext.rebuild(),
+        ])
       } else {
         // One-time build for production
-        await esbuild.build(config);
-        await esbuild.build(unbundledConfig);
+        builds = await Promise.all([
+          esbuild.build(config),
+          esbuild.build(unbundledConfig)
+        ])
       }
+
     } catch (error) {
       spinner.fail();
       console.log(chalk.red(`\n${error}`));
@@ -310,6 +324,17 @@ export async function build(options = {}) {
     }
 
     spinner.succeed();
+
+    const unprefixedComponentNames = await getUnprefixedComponentNames(rootDir)
+
+    builds.forEach((build, index) => {
+      fs.writeFileSync(path.join(getDistDir(), `build-${index}.json`), JSON.stringify({
+        unprefixedComponentNames,
+        ...build.metafile,
+      }, null, 2))
+    })
+
+    return Promise.resolve()
   }
 
   /**
