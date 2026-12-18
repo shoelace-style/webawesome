@@ -1,6 +1,7 @@
 import { replace } from 'esbuild-plugin-replace';
 import { globby } from 'globby';
 import { join, posix } from 'node:path';
+import { importManifestPlugin } from './import-manifest.js';
 
 /**
  * The two esbuild configs every build uses: `bundled` (dist-cdn, dependencies inlined) and `unbundled` (dist,
@@ -40,7 +41,8 @@ export async function createBundleConfigs({
     banner: {
       js: `/*! Copyright ${currentYear} Fonticons, Inc. - https://webawesome.com/license */`,
     },
-    plugins: versionReplace ? [replace({ __WEBAWESOME_VERSION__: version })] : [],
+    // The manifest plugin rides on the config so one-off builds and the dev builder's contexts both get it
+    plugins: [importManifestPlugin(), ...(versionReplace ? [replace({ __WEBAWESOME_VERSION__: version })] : [])],
   };
 
   const unbundled = {
