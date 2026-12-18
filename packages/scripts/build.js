@@ -328,13 +328,65 @@ export async function build(options = {}) {
     const unprefixedComponentNames = await getUnprefixedComponentNames(rootDir)
 
     builds.forEach((build, index) => {
-      fs.writeFileSync(path.join(getDistDir(), `build-${index}.json`), JSON.stringify({
-        unprefixedComponentNames,
-        ...build.metafile,
-      }, null, 2))
+      let outDir = ""
+
+      if (index === 0) { outDir = "dist-cdn" }
+      if (index === 1) { outDir = "dist" }
+
+      const manifest = {
+        components: {},
+      }
+
+      const replacementRegex = new RegExp("^" + outDir)
+      const stripOutDir = (str) => str.replace(replacementRegex, "")
+
+      for (const componentName of unprefixedComponentNames) {
+        const file = join(outDir, "components", componentName, componentName + ".js")
+        const output = build.metafile.outputs[file]
+
+        if (!output) { continue }
+
+        // Now we need to walk every import, and find the imports imports (recurse through the tree of imports)
+        manifest.components[componentName] = {
+          imports: [...findAllImports(build.metafile.outputs, output, stripOutDir)]
+        }
+      }
+
+      fs.writeFileSync(join(getDistDir(), `build-${index}.json`), JSON.stringify(manifest, null, 2))
     })
 
     return Promise.resolve()
+  }
+
+  function findAllImports (outputs, output, transformPath = () => {}) {
+    const stack = output.imports
+    const imports = new Set()
+
+    let current = null
+
+    while (current = stack.pop()) {
+      /**
+       * @type {{
+         path: string,
+         kind: "import-statement" | "dynamic-import"
+       }}
+       */
+      const currentOutput = outputs[current.path]
+
+      if (!currentOutput) {
+        continue
+      }
+
+      if (currentOutput?.imports?.length) {
+        stack.concat(currentOutput.imports)
+      }
+
+      if (current.kind === "import-statement") {
+        imports.add(transformPath(current.path))
+      }
+    }
+
+    return imports
   }
 
   /**
