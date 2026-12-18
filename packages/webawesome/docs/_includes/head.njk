@@ -79,9 +79,11 @@
 <link rel="apple-touch-icon" href="{{ appIcons.appleTouch or '/assets/images/app-icons/apple-touch-icon.png' }}">
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="preconnect" href="https://ka-p.fontawesome.com">
+<link rel="preconnect" href="https://ka-p.fontawesome.com" crossorigin>
 
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.10/+esm">
+
+<!-- dynamically fetched, change this if we ever change our site icon set -->
 <link rel="modulepreload" href="/dist/components/icon/library.system.regular.js">
 
 {#
