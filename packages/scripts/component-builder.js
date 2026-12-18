@@ -19,7 +19,8 @@ import { createBundleConfigs } from './bundle-config.js';
  *
  * @typedef {object} ChangeResult
  * @property {'js' | 'css' | 'none' | 'error'} kind - What the browser needs: a reload, a stylesheet swap, or nothing.
- * @property {string[]} [stylesheets] - For `css`, the changed paths under the CDN directory (`styles/...`).
+ * @property {string[]} [stylesheets] - For `css`, the changed paths under the CDN directory (`styles/...`) and the
+ *   `.bundled.css` files built from them.
  * @property {string} [error] - For `error`, the build error, already formatted.
  * @property {number} ms - Time spent.
  */
@@ -43,8 +44,7 @@ export async function createComponentBuilder(options) {
   let unbundledDirty = false;
 
   async function createContexts() {
-    await contexts?.bundled.dispose();
-    await contexts?.unbundled.dispose();
+    await disposeContexts();
     const { bundled, unbundled } = await createBundleConfigs({
       rootDir: bundleDir,
       cdnDir,
@@ -52,17 +52,32 @@ export async function createComponentBuilder(options) {
       version,
       versionReplace: false,
     });
+    const stylesheetEntries = bundled.entryPoints.filter(isStylesheetEntry);
     contexts = {
       bundled: await esbuild.context({ ...bundled, metafile: true, logLevel: 'silent' }),
       unbundled: await esbuild.context({ ...unbundled, metafile: true, logLevel: 'silent' }),
+      // The bundled build's `.bundled.css` entries on their own, so a stylesheet edit rebuilds them without the
+      // scripts, and still does while a script has an error. Same config, so the output is the same file.
+      stylesheets: stylesheetEntries.length
+        ? await esbuild.context({ ...bundled, entryPoints: stylesheetEntries, metafile: true, logLevel: 'silent' })
+        : null,
     };
+  }
+
+  async function disposeContexts() {
+    await contexts?.bundled.dispose();
+    await contexts?.unbundled.dispose();
+    await contexts?.stylesheets?.dispose();
   }
 
   /**
    * Rebuilds until no change arrived mid-build. esbuild hands back the in-flight promise when a rebuild is already
    * running, so a change that lands during one would otherwise be missed.
+   *
+   * @param {'bundled' | 'unbundled' | 'stylesheets'} name
+   * @param {string} [chunksOutdir] - Sweep stale chunks from this output. Only for a context that builds every chunk.
    */
-  function rebuilder(name, outdir) {
+  function rebuilder(name, chunksOutdir) {
     let running = null;
     let dirty = false;
     return function rebuild() {
@@ -75,7 +90,7 @@ export async function createComponentBuilder(options) {
               dirty = false;
               result = await contexts[name].rebuild();
             }
-            await sweepChunks(outdir, result.metafile);
+            if (chunksOutdir) await sweepChunks(chunksOutdir, result.metafile);
             return result;
           } finally {
             running = null;
@@ -88,6 +103,22 @@ export async function createComponentBuilder(options) {
 
   const rebuildBundled = rebuilder('bundled', cdnDir);
   const rebuildUnbundled = rebuilder('unbundled', distDir);
+  const rebuildStylesheets = rebuilder('stylesheets');
+
+  /**
+   * Rebuilds the `.bundled.css` files and resolves to the ones built from any of `sources`, as paths under the CDN
+   * directory.
+   *
+   * @param {string[]} sources - Changed files in the merged source tree.
+   */
+  async function rebuildStylesheetBundles(sources) {
+    if (!contexts.stylesheets) return [];
+    const { metafile } = await rebuildStylesheets();
+    const changed = new Set(sources.map(source => path.resolve(source)));
+    return Object.entries(metafile.outputs)
+      .filter(([, output]) => Object.keys(output.inputs).some(input => changed.has(path.resolve(input))))
+      .map(([file]) => path.relative(cdnDir, path.resolve(file)).split(path.sep).join('/'));
+  }
 
   /** The layer that owns a source path, and the path relative to it. */
   function locate(file) {
@@ -109,9 +140,11 @@ export async function createComponentBuilder(options) {
 
   /**
    * Copies one source change into the merged tree. Stylesheets are also copied to the output (the build's
-   * generateStyles step); everything else waits for a rebuild.
+   * generateStyles step); their `.bundled.css` files and everything else wait for a rebuild.
    *
-   * @returns {Promise<{ kind: 'none' } | { kind: 'css', stylesheet: string } | { kind: 'js', relative: string }>}
+   * @returns {Promise<
+   *   { kind: 'none' } | { kind: 'css', stylesheet: string, source: string } | { kind: 'js', relative: string }
+   * >}
    */
   async function applyChange({ file }) {
     const located = locate(file);
@@ -136,11 +169,17 @@ export async function createComponentBuilder(options) {
       const output = path.join(cdnDir, 'styles', stylesheet);
       if (owner === -1) {
         await rm(output, { force: true });
+        // If it was an entry point, no build produces its bundle any more.
+        await rm(output.replace(/\.css$/, '.bundled.css'), { force: true });
       } else {
         await mkdir(path.dirname(output), { recursive: true });
         await copyFile(target, output);
       }
-      return { kind: 'css', stylesheet: path.posix.join('styles', stylesheet.split(path.sep).join('/')) };
+      return {
+        kind: 'css',
+        stylesheet: path.posix.join('styles', stylesheet.split(path.sep).join('/')),
+        source: target,
+      };
     }
 
     return { kind: 'js', relative };
@@ -159,14 +198,17 @@ export async function createComponentBuilder(options) {
     for (const change of changes) applied.push({ change, ...(await applyChange(change)) });
 
     const scripts = applied.filter(entry => entry.kind === 'js');
-    const stylesheets = applied.filter(entry => entry.kind === 'css').map(entry => entry.stylesheet);
-    if (scripts.length === 0) {
-      return done(stylesheets.length ? { kind: 'css', stylesheets } : { kind: 'none' });
-    }
+    const styles = applied.filter(entry => entry.kind === 'css');
+    if (scripts.length === 0 && styles.length === 0) return done({ kind: 'none' });
 
     try {
       // A file added or removed may change the entry point set, which a context fixes at creation.
-      if (scripts.some(entry => entry.change.event !== 'change')) await createContexts();
+      if ([...scripts, ...styles].some(entry => entry.change.event !== 'change')) await createContexts();
+      if (scripts.length === 0) {
+        const bundles = await rebuildStylesheetBundles(styles.map(entry => entry.source));
+        return done({ kind: 'css', stylesheets: [...new Set([...styles.map(entry => entry.stylesheet), ...bundles])] });
+      }
+      // The stylesheet entries are part of this build too, so a batch with both needs only this.
       await rebuildBundled();
       unbundledDirty = true;
       if (options.manifest && scripts.some(entry => affectsManifest(entry.relative))) scheduleManifest();
@@ -249,8 +291,7 @@ export async function createComponentBuilder(options) {
     },
     async dispose() {
       clearTimeout(manifestTimer);
-      await contexts?.bundled.dispose();
-      await contexts?.unbundled.dispose();
+      await disposeContexts();
     },
   };
 }
@@ -272,6 +313,11 @@ async function sweepChunks(outdir, metafile) {
       .filter(file => !keep.has(path.resolve(file)))
       .map(file => rm(file, { force: true })),
   );
+}
+
+/** The `{ in, out }` entries that `getEntryPoints()` adds for each `.bundled.css` file. */
+function isStylesheetEntry(entry) {
+  return typeof entry === 'object' && entry.in.endsWith('.css');
 }
 
 /** Tests, the generated SSR entry, and generated React wrappers are not sources a dev edit should rebuild from. */

@@ -38,11 +38,11 @@ async function updateTheme(value, isInitialLoad = false) {
   }
 
   // Handle site theme vs regular theme
-  let href = `/dist/styles/themes/${value}.css`;
+  let href = `/dist/styles/themes/${value}.bundled.css`;
 
   if (document.querySelector('wa-page')?.dataset.pageType === 'site') {
     brand = 'orange';
-    href = `/assets/styles/theme-site.css`;
+    href = '/assets/styles/theme-site.css';
     palette = 'default';
     value = 'site';
   } else {
@@ -68,10 +68,13 @@ async function updateTheme(value, isInitialLoad = false) {
       className.startsWith('wa-theme-') || className.startsWith('wa-brand-') || className.startsWith('wa-palette-'),
   );
   const themeStylesheet = document.getElementById('theme-stylesheet');
+  // `import.meta.resolve` applies the page's import map. Where the server adds one (webawesome-app), it answers with
+  // the content-hashed URL the server rendered the page with; everywhere else it answers with the URL as written.
+  href = import.meta.resolve?.(href) ?? new URL(href, location.href).href;
 
   await doViewTransition(() => {
-    // Update the theme
-    if (themeStylesheet) {
+    // Update the theme. Assigning the URL it already has would fetch the stylesheet again.
+    if (themeStylesheet && themeStylesheet.href !== href) {
       themeStylesheet.href = href;
     }
 
