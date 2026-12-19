@@ -406,6 +406,126 @@ describe('<wa-split-panel>', () => {
         });
       });
 
+      // https://github.com/shoelace-style/webawesome/issues/3141
+      describe('initial size', () => {
+        const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        it('should not report Infinity or NaN when connected inside a hidden container with position-in-pixels', async () => {
+          const wrapper = await fixture<HTMLDivElement>(html`
+            <div style="display: none; width: 500px;">
+              <wa-split-panel position-in-pixels="200">
+                <div slot="start">Start</div>
+                <div slot="end">End</div>
+              </wa-split-panel>
+            </div>
+          `);
+          const el = wrapper.querySelector<WaSplitPanel>('wa-split-panel')!;
+          const events: { position: number; positionInPixels: number }[] = [];
+          el.addEventListener('wa-reposition', () => {
+            events.push({ position: el.position, positionInPixels: el.positionInPixels });
+          });
+
+          await nextFrame();
+          expect(Number.isFinite(el.position)).to.be.true;
+          expect(Number.isNaN(el.positionInPixels)).to.be.false;
+
+          wrapper.style.display = 'block';
+          await waitUntil(() => Math.abs(el.position - 40) < 0.5);
+
+          const size = el.getBoundingClientRect().width;
+          expect(el.position).to.be.closeTo((200 / size) * 100, 0.5);
+          for (const event of events) {
+            expect(Number.isFinite(event.position)).to.be.true;
+            expect(Number.isFinite(event.positionInPixels)).to.be.true;
+          }
+        });
+
+        it('should set positionInPixels once a hidden percentage panel is shown', async () => {
+          const wrapper = await fixture<HTMLDivElement>(html`
+            <div style="display: none; width: 500px;">
+              <wa-split-panel>
+                <div slot="start">Start</div>
+                <div slot="end">End</div>
+              </wa-split-panel>
+            </div>
+          `);
+          const el = wrapper.querySelector<WaSplitPanel>('wa-split-panel')!;
+
+          wrapper.style.display = 'block';
+          await waitUntil(() => el.positionInPixels > 0);
+
+          const size = el.getBoundingClientRect().width;
+          expect(el.position).to.equal(50);
+          expect(el.positionInPixels).to.be.closeTo(size / 2, 1);
+        });
+
+        it('should not collapse the primary panel when connected inside a hidden container', async () => {
+          const wrapper = await fixture<HTMLDivElement>(html`
+            <div style="display: none; width: 500px;">
+              <wa-split-panel primary="start" position="30">
+                <div slot="start">Start</div>
+                <div slot="end">End</div>
+              </wa-split-panel>
+            </div>
+          `);
+          const el = wrapper.querySelector<WaSplitPanel>('wa-split-panel')!;
+
+          wrapper.style.display = 'block';
+          await nextFrame();
+          await aTimeout(50);
+
+          const size = el.getBoundingClientRect().width;
+          expect(el.position).to.equal(30);
+          expect(el.positionInPixels).to.be.closeTo(size * 0.3, 1);
+        });
+
+        it('should keep the primary panel size when a laid out panel is hidden and shown again', async () => {
+          const wrapper = await fixture<HTMLDivElement>(html`
+            <div style="width: 500px;">
+              <wa-split-panel primary="start" position="30">
+                <div slot="start">Start</div>
+                <div slot="end">End</div>
+              </wa-split-panel>
+            </div>
+          `);
+          const el = wrapper.querySelector<WaSplitPanel>('wa-split-panel')!;
+          await aTimeout(50);
+
+          wrapper.style.display = 'none';
+          await aTimeout(50);
+          expect(el.position).to.equal(30);
+
+          wrapper.style.display = 'block';
+          await aTimeout(50);
+          expect(el.position).to.equal(30);
+          expect(el.positionInPixels).to.be.closeTo(150, 1);
+        });
+
+        it('should update positionInPixels when the split panel is resized without a primary panel', async () => {
+          const wrapper = await fixture<HTMLDivElement>(html`
+            <div style="width: 500px;">
+              <wa-split-panel position-in-pixels="200">
+                <div slot="start">Start</div>
+                <div slot="end">End</div>
+              </wa-split-panel>
+            </div>
+          `);
+          const el = wrapper.querySelector<WaSplitPanel>('wa-split-panel')!;
+          await aTimeout(50);
+          expect(el.positionInPixels).to.be.closeTo(200, 1);
+
+          let repositioned = false;
+          el.addEventListener('wa-reposition', () => (repositioned = true));
+
+          wrapper.style.width = '250px';
+          await waitUntil(() => Math.abs(el.positionInPixels - 100) < 1);
+
+          const size = el.getBoundingClientRect().width;
+          expect(el.positionInPixels).to.be.closeTo((size * el.position) / 100, 1);
+          expect(repositioned).to.be.true;
+        });
+      });
+
       describe('CSS parts and states', () => {
         it('should expose the expected CSS parts', async () => {
           const el = await fixture<WaSplitPanel>(
