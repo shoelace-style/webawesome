@@ -65,6 +65,24 @@ describe('<wa-color-picker>', () => {
           expect(getComputedStyle(swatches[2]).backgroundColor).to.equal('rgb(0, 0, 255)');
         });
 
+        it('should expose the popup and its collapsed state before opening', async () => {
+          const el = await fixture<WaColorPicker>(html` <wa-color-picker label="Accent color"></wa-color-picker> `);
+          const { trigger, wrapper } = el;
+
+          expect(trigger.getAttribute('aria-haspopup')).to.equal('dialog');
+          expect(trigger.getAttribute('aria-expanded')).to.equal('false');
+          expect(trigger.getAttribute('aria-controls')).to.equal(wrapper.id);
+          expect(wrapper.getAttribute('role')).to.equal('dialog');
+          const label = el.shadowRoot!.getElementById(wrapper.getAttribute('aria-labelledby')!);
+          expect(label?.textContent?.trim()).to.equal('Accent color');
+
+          await el.show();
+          expect(trigger.getAttribute('aria-expanded')).to.equal('true');
+
+          await el.hide();
+          expect(trigger.getAttribute('aria-expanded')).to.equal('false');
+        });
+
         it('should open on first render when the open attribute is set', async () => {
           const el = await fixture<WaColorPicker>(html` <wa-color-picker open></wa-color-picker> `);
           await waitUntil(() => el.popup.active, 'popup never activated');
@@ -86,6 +104,7 @@ describe('<wa-color-picker>', () => {
           expect(el.open).to.be.false;
           expect(el.hasAttribute('open')).to.be.false;
           expect(el.popup.active).to.be.false;
+          expect(el.trigger.getAttribute('aria-expanded')).to.equal('false');
         });
       });
 
