@@ -1071,15 +1071,6 @@ export default class WaColorPicker extends WebAwesomeFormAssociatedElement {
     }
   }
 
-  updateAccessibleTrigger() {
-    const accessibleTrigger = this.trigger;
-
-    if (accessibleTrigger) {
-      accessibleTrigger.setAttribute('aria-haspopup', 'true');
-      accessibleTrigger.setAttribute('aria-expanded', this.open ? 'true' : 'false');
-    }
-  }
-
   /** Shows the color picker panel. */
   async show() {
     if (this.open || this.disabled) {
@@ -1122,8 +1113,6 @@ export default class WaColorPicker extends WebAwesomeFormAssociatedElement {
       this.open = false;
       return;
     }
-
-    this.updateAccessibleTrigger();
 
     if (this.open) {
       // Show
@@ -1174,6 +1163,9 @@ export default class WaColorPicker extends WebAwesomeFormAssociatedElement {
     const colorPicker = html`
       <div
         part="base color-picker"
+        id="color-picker-panel"
+        role="dialog"
+        aria-labelledby="form-control-label"
         class=${classMap({
           'color-picker': true,
         })}
@@ -1431,6 +1423,9 @@ export default class WaColorPicker extends WebAwesomeFormAssociatedElement {
           type="button"
           aria-labelledby="form-control-label"
           aria-describedby="hint"
+          aria-haspopup="dialog"
+          aria-expanded=${this.open && !this.disabled ? 'true' : 'false'}
+          aria-controls="color-picker-panel"
           .disabled=${this.disabled}
           @click=${this.handleTriggerClick}
           @keydown=${this.handleTriggerKeyDown}
