@@ -3,6 +3,7 @@ import { css } from 'lit';
 export default css`
   :host {
     border-width: 0;
+    min-inline-size: 0;
   }
 
   :host(:focus) {
@@ -236,6 +237,11 @@ export default css`
       outline: var(--wa-focus-ring);
       outline-offset: var(--wa-focus-ring-offset);
     }
+  }
+
+  .clear[inert] {
+    /* Keep the space for the clear button without letting it be focused or clicked. */
+    visibility: hidden;
   }
 
   /* Don't show the browser's password toggle in Edge */

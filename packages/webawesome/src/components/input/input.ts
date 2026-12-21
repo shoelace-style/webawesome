@@ -447,12 +447,13 @@ export default class WaInput extends WebAwesomeFormAssociatedElement {
           @keydown=${this.handleKeyDown}
         />
 
-        ${isClearIconVisible
+        ${hasClearIcon
           ? html`
               <button
                 part="clear-button"
                 class="clear"
                 type="button"
+                ?inert=${!isClearIconVisible}
                 aria-label=${this.localize.term('clearEntry')}
                 @click=${this.handleClearClick}
                 tabindex="-1"

@@ -178,8 +178,47 @@ describe('<wa-input>', () => {
         it('should not show the clear button when the input is empty', async () => {
           const el = await fixture<WaInput>(html`<wa-input with-clear></wa-input>`);
           await el.updateComplete;
-          const clearButton = el.shadowRoot!.querySelector('[part~="clear-button"]');
-          expect(clearButton).to.be.null;
+          const clearButton = el.shadowRoot!.querySelector<HTMLButtonElement>('[part~="clear-button"]')!;
+          expect(getComputedStyle(clearButton).visibility).to.equal('hidden');
+          el.focus();
+          clearButton.focus();
+          expect(el.shadowRoot!.activeElement).to.equal(el.shadowRoot!.querySelector('input'));
+        });
+
+        it('should keep the same width when the clear button appears or disappears', async () => {
+          const row = await fixture<HTMLDivElement>(html`
+            <div style="display: flex">
+              <wa-input with-clear></wa-input>
+            </div>
+          `);
+          const el = row.querySelector('wa-input')!;
+          const initialWidth = el.getBoundingClientRect().width;
+
+          el.focus();
+          await sendKeys({ type: 'a' });
+          await el.updateComplete;
+          expect(el.value).to.equal('a');
+          expect(el.getBoundingClientRect().width).to.equal(initialWidth);
+
+          const clearButton = el.shadowRoot!.querySelector<HTMLButtonElement>('[part~="clear-button"]')!;
+          await expectEvent(el, 'wa-clear', () => clearButton.click());
+          expect(el.getBoundingClientRect().width).to.equal(initialWidth);
+        });
+
+        it('should fit a narrow flex row with or without a value', async () => {
+          const row = await fixture<HTMLDivElement>(html`
+            <div style="display: flex; inline-size: 10rem">
+              <wa-input with-clear style="flex: 1"></wa-input>
+            </div>
+          `);
+          const el = row.querySelector('wa-input')!;
+          const rowWidth = row.getBoundingClientRect().width;
+          expect(el.getBoundingClientRect().width).to.equal(rowWidth);
+
+          el.value = 'a';
+          await el.updateComplete;
+          expect(el.getBoundingClientRect().width).to.equal(rowWidth);
+          expect(el.scrollWidth).to.equal(el.clientWidth);
         });
 
         it('should not show the clear button when disabled', async () => {
