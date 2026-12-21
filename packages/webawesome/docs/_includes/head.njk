@@ -1,12 +1,14 @@
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{# A layout may set metaViewport (Create opts into safe areas and keyboard resizing); every other page gets this. #}
+<meta name="viewport" content="{{ metaViewport or 'width=device-width, initial-scale=1.0' }}">
 <meta name="description" content="{{ description | replace('`', '') }}">
 {% if noindex %}<meta name="robots" content="noindex">{% endif %}
 
 <title>{{ pageTitle }}</title>
 
-{# Skip canonical + OG on noindex: permalinked templates leak the template path as ogUrl. #}
-{% if not noindex %}
+{# Skip canonical + OG on noindex: permalinked templates leak the template path as ogUrl. `hasRuntimeOg` pages emit
+   their own canonical + OG per request (webawesome-app's Create creation pages). #}
+{% if not noindex and not hasRuntimeOg %}
   <link rel="canonical" href="{{ ogUrl }}" />
   <meta property="og:type" content="{{ ogType }}" />
   <meta property="og:url" content="{{ ogUrl }}" />

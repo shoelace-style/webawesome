@@ -71,8 +71,7 @@ function fixDSD(e) {
       attachShadowRoots(shadowRoot);
     });
   })(newElement);
-
-  e.detail.resume();
+  // No resume() here: this never pauses the render, and resuming would release preventTurboFouce()'s hold early.
 }
 
 // Fixes an issue with DSD keeping the `<template>` elements hanging around in the lightdom.
