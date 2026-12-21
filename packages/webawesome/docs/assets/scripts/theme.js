@@ -69,7 +69,7 @@ async function updateTheme(value, isInitialLoad = false) {
   );
   const themeStylesheet = document.getElementById('theme-stylesheet');
 
-  await doViewTransition(() => {
+  const applyTheme = () => {
     // Update the theme
     if (themeStylesheet) {
       themeStylesheet.href = href;
@@ -87,7 +87,15 @@ async function updateTheme(value, isInitialLoad = false) {
       el.value = value;
       el.setAttribute('value', value);
     });
-  });
+  };
+
+  // Restoring the saved theme (page load, each Turbo render) changes nothing on screen: a transition there cross-fades
+  // the whole page with itself, which shows as a flicker on every visit.
+  if (isInitialLoad) {
+    applyTheme();
+  } else {
+    await doViewTransition(applyTheme);
+  }
 
   if (!isInitialLoad) {
     // Remove transition class and re-enable tooltip after view transition completes
