@@ -94,39 +94,23 @@ export default class WaScroller extends WebAwesomeElement {
 
   @eventOptions({ passive: true })
   private updateScroll() {
-    if (this.orientation === 'horizontal') {
-      const clientWidth = Math.ceil(this.content.clientWidth);
-      const scrollLeft = Math.abs(Math.ceil(this.content.scrollLeft));
-      const scrollWidth = Math.ceil(this.content.scrollWidth);
+    const horizontal = this.orientation === 'horizontal';
+    const maxScroll = horizontal
+      ? this.content.scrollWidth - this.content.clientWidth
+      : this.content.scrollHeight - this.content.clientHeight;
 
-      // Calculate total scrollable width
-      const maxScroll = scrollWidth - clientWidth;
-      this.canScroll = maxScroll > 0;
-
-      // Calculate shadow opacities based on first/last 2% of scroll
-      const startShadowOpacity = Math.min(1, scrollLeft / (maxScroll * 0.05));
-      const endShadowOpacity = Math.min(1, (maxScroll - scrollLeft) / (maxScroll * 0.05));
-
-      // Update CSS custom properties
-      this.style.setProperty('--start-shadow-opacity', String(startShadowOpacity || 0));
-      this.style.setProperty('--end-shadow-opacity', String(endShadowOpacity || 0));
-    } else {
-      const clientHeight = Math.ceil(this.content.clientHeight);
-      const scrollTop = Math.abs(Math.ceil(this.content.scrollTop));
-      const scrollHeight = Math.ceil(this.content.scrollHeight);
-
-      // Calculate total scrollable height
-      const maxScroll = scrollHeight - clientHeight;
-      this.canScroll = maxScroll > 0;
-
-      // Calculate shadow opacities based on first/last 2% of scroll
-      const startShadowOpacity = Math.min(1, scrollTop / (maxScroll * 0.05));
-      const endShadowOpacity = Math.min(1, (maxScroll - scrollTop) / (maxScroll * 0.05));
-
-      // Update CSS custom properties
-      this.style.setProperty('--start-shadow-opacity', String(startShadowOpacity || 0));
-      this.style.setProperty('--end-shadow-opacity', String(endShadowOpacity || 0));
+    // At fractional zoom, WebKit can report a one-pixel difference even when the content fits.
+    this.canScroll = maxScroll > 1;
+    if (!this.canScroll) {
+      this.style.setProperty('--start-shadow-opacity', '0');
+      this.style.setProperty('--end-shadow-opacity', '0');
+      return;
     }
+
+    const offset = Math.abs(Math.ceil(horizontal ? this.content.scrollLeft : this.content.scrollTop));
+    const fadeDistance = maxScroll * 0.05;
+    this.style.setProperty('--start-shadow-opacity', String(Math.min(1, offset / fadeDistance)));
+    this.style.setProperty('--end-shadow-opacity', String(Math.min(1, Math.max(0, maxScroll - offset) / fadeDistance)));
   }
 
   render() {

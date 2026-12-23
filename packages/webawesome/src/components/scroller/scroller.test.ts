@@ -97,6 +97,32 @@ describe('<wa-scroller>', () => {
       });
 
       describe('scroll behavior', () => {
+        for (const orientation of ['horizontal', 'vertical'] as const) {
+          it(`should clear ${orientation} shadows when zoom rounds the scroll range to a pixel or less`, async () => {
+            const el = await fixture<WaScroller>(html`<wa-scroller orientation=${orientation}></wa-scroller>`);
+            const content = el.content;
+            const vertical = orientation === 'vertical';
+            const size = vertical ? 'Height' : 'Width';
+            let range = 100;
+            Object.defineProperty(content, `client${size}`, { value: 100 });
+            Object.defineProperty(content, `scroll${size}`, { get: () => 100 + range });
+            Object.defineProperty(content, vertical ? 'scrollTop' : 'scrollLeft', { get: () => (range > 1 ? 50 : 0) });
+
+            content.dispatchEvent(new Event('scroll'));
+            await el.updateComplete;
+            expect(el.style.getPropertyValue('--start-shadow-opacity')).to.equal('1');
+            expect(el.style.getPropertyValue('--end-shadow-opacity')).to.equal('1');
+
+            for (range of [-1, 0, 1]) {
+              content.dispatchEvent(new Event('scroll'));
+              await el.updateComplete;
+              expect(el.style.getPropertyValue('--start-shadow-opacity')).to.equal('0');
+              expect(el.style.getPropertyValue('--end-shadow-opacity')).to.equal('0');
+              expect(content.tabIndex).to.equal(-1);
+            }
+          });
+        }
+
         it('should set tabindex to 0 when content is scrollable', async () => {
           const el = await fixture<WaScroller>(html`
             <wa-scroller style="width: 100px;">
