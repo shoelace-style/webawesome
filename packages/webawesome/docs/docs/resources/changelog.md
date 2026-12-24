@@ -51,6 +51,8 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 - Fixed the `<wa-option>` docs, which still said a `value` may not contain spaces [issue:3128]
 - Fixed a bug in `<wa-combobox>` where [[PageUp]] and [[PageDown]] scrolled the page instead of moving through the open listbox
 - Fixed a bug in `<wa-option>` that included `start` and `end` slot content in its label [pr:3134]
+- Fixed a bug in `<wa-otp-input>` where a `value` set before the element was upgraded was never applied to the field, and typing no longer updated `value` [issue:3161]
+- Fixed a bug in `<wa-otp-input>` where a partially filled value that was pasted, deleted to, or set by code passed validation [issue:3162]
 
 :::
 
