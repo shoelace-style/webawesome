@@ -46,6 +46,20 @@
   display: none;
 }
 
+.only-preferred-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .only-preferred-light {
+    display: none;
+  }
+
+  .only-preferred-dark {
+    display: revert;
+  }
+}
+
 body {
   opacity: 1;
   transition: opacity 200ms ease-out;
