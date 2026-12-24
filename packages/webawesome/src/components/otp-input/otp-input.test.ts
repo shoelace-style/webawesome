@@ -330,7 +330,81 @@ describe('<wa-otp-input>', () => {
         });
       });
 
+      describe('upgrade', () => {
+        it('should stay live when value was set before the element was upgraded', async () => {
+          const container = await fixture<HTMLDivElement>(html`<div></div>`);
+
+          // Template content lives in an inert document, so the element isn't upgraded until it's appended
+          const template = document.createElement('template');
+          template.innerHTML = '<wa-otp-input></wa-otp-input>';
+          const el = template.content.firstElementChild as WaOtpInput;
+          el.value = '';
+
+          container.append(el);
+          await el.updateComplete;
+          el.focus();
+          await el.updateComplete;
+          await sendKeys({ type: '123456' });
+          await el.updateComplete;
+
+          expect(el.value).to.equal('123456');
+        });
+      });
+
       describe('validation', () => {
+        it('should be invalid (tooShort) when a short value is set as a property', async () => {
+          const el = await fixture<WaOtpInput>(html`<wa-otp-input></wa-otp-input>`);
+          el.value = '123';
+          await el.updateComplete;
+
+          expect(el.checkValidity()).to.equal(false);
+          expect(el.validity.tooShort).to.equal(true);
+          expect(el.validationMessage).to.not.equal('');
+        });
+
+        it('should be invalid (tooShort) when a short code is pasted', async () => {
+          const el = await fixture<WaOtpInput>(html`<wa-otp-input></wa-otp-input>`);
+          el.focus();
+          await el.updateComplete;
+
+          const clipboardData = new DataTransfer();
+          clipboardData.setData('text/plain', '123');
+          // Firefox ignores the clipboardData passed to the ClipboardEvent constructor, so attach it to the event
+          const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
+          Object.defineProperty(event, 'clipboardData', { value: clipboardData });
+          el.input.dispatchEvent(event);
+          await el.updateComplete;
+
+          expect(el.value).to.equal('123');
+          expect(el.checkValidity()).to.equal(false);
+          expect(el.validity.tooShort).to.equal(true);
+        });
+
+        it('should be invalid (tooShort) after Backspace shortens a prefilled code', async () => {
+          const el = await fixture<WaOtpInput>(html`<wa-otp-input value="123456"></wa-otp-input>`);
+          el.focus();
+          await el.updateComplete;
+          await sendKeys({ press: 'Backspace' });
+          await el.updateComplete;
+
+          expect(el.value).to.equal('12345');
+          expect(el.checkValidity()).to.equal(false);
+          expect(el.validity.tooShort).to.equal(true);
+        });
+
+        it('should be valid again when a short value is completed or cleared', async () => {
+          const el = await fixture<WaOtpInput>(html`<wa-otp-input></wa-otp-input>`);
+          el.value = '123';
+          await el.updateComplete;
+          el.value = '123456';
+          await el.updateComplete;
+          expect(el.checkValidity()).to.equal(true);
+
+          el.value = '';
+          await el.updateComplete;
+          expect(el.checkValidity()).to.equal(true);
+        });
+
         it('should be valid when empty and not required', async () => {
           const el = await fixture<WaOtpInput>(html`<wa-otp-input></wa-otp-input>`);
           expect(el.checkValidity()).to.equal(true);

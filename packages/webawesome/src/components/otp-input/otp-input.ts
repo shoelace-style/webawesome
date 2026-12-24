@@ -9,6 +9,7 @@ import { warnDeprecatedSize } from '../../internal/size.js';
 import { HasSlotController } from '../../internal/slot.js';
 import { submitForm, submitOnEnter } from '../../internal/submit-on-enter.js';
 import { MirrorValidator } from '../../internal/validators/mirror-validator.js';
+import { PartialValueValidator } from '../../internal/validators/partial-value-validator.js';
 import { watch } from '../../internal/watch.js';
 import { WebAwesomeFormAssociatedElement } from '../../internal/webawesome-form-associated-element.js';
 import formControlStyles from '../../styles/component/form-control.styles.js';
@@ -58,7 +59,7 @@ export default class WaOtpInput extends WebAwesomeFormAssociatedElement {
   static css = [sizeStyles, formControlStyles, styles];
 
   static get validators() {
-    return isServer ? [] : [...super.validators, MirrorValidator()];
+    return isServer ? [] : [...super.validators, MirrorValidator(), PartialValueValidator()];
   }
 
   private readonly hasSlotController = new HasSlotController(this, 'label', 'hint');
@@ -90,7 +91,7 @@ export default class WaOtpInput extends WebAwesomeFormAssociatedElement {
     this._selectionAnchor = -1;
   }
 
-  // Backing field — not a reactive @state; value setter triggers requestUpdate() manually
+  // Backing field of the reactive `value` property
   private _value = '';
 
   // Raw value set as a property before the first render, normalized in willUpdate() once `type`, `case`,
@@ -102,11 +103,12 @@ export default class WaOtpInput extends WebAwesomeFormAssociatedElement {
     return this._value;
   }
 
+  // Declared reactive so that Lit keeps a value set on the element before it was upgraded
+  @state()
   set value(val: string) {
     if (!this.hasUpdated) this.initialValue = val;
     const next = this.filterAndTransform(val).slice(0, this.effectiveLength);
     if (this._value === next) return;
-    const oldValue = this._value;
     this._value = next;
     this.setValue(next);
     if (this.input) this.input.value = next;
@@ -114,7 +116,6 @@ export default class WaOtpInput extends WebAwesomeFormAssociatedElement {
     if (this._focused) {
       this.setCaretIndex(Math.min(next.length, this.effectiveLength - 1));
     }
-    this.requestUpdate('value', oldValue);
   }
 
   /** The default value. Used to restore the field on form reset. Reflects the `value` HTML attribute. */
