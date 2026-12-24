@@ -369,7 +369,10 @@ describe('<wa-otp-input>', () => {
 
           const clipboardData = new DataTransfer();
           clipboardData.setData('text/plain', '123');
-          el.input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+          // Firefox ignores the clipboardData passed to the ClipboardEvent constructor, so attach it to the event
+          const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
+          Object.defineProperty(event, 'clipboardData', { value: clipboardData });
+          el.input.dispatchEvent(event);
           await el.updateComplete;
 
           expect(el.value).to.equal('123');
