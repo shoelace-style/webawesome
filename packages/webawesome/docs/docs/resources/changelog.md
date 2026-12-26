@@ -44,6 +44,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 
 :::fixed
 
+- Fixed untranslated and incorrect strings in the Turkish translation
 - Fixed an issue with `<wa-ambiance>` and SSR. [pr:3127]
 - Fixed a bug in `<wa-combobox>` where clicking in the text of a focused combobox kept all of it selected and toggled the listbox instead of placing a caret, so a word couldn't be double-clicked or a range dragged over [issue:3130]
 - Fixed a bug in `<wa-combobox>` where text typed with `allow-custom-value` reverted to the selected option when a response from the server had no options [issue:3131]
