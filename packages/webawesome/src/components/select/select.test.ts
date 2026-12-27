@@ -830,6 +830,28 @@ describe('<wa-select>', () => {
             el.requestSubmit();
             expect(select.shadowRoot!.activeElement).to.equal(select.displayInput);
           });
+
+          // https://github.com/shoelace-style/webawesome/issues/2504
+          it('should scroll into view when reportValidity() is called', async () => {
+            const form = await fixture<HTMLFormElement>(html`
+              <form>
+                <div style="height: 3000px;"></div>
+                <wa-select required>
+                  <wa-option value="option-1">Option 1</wa-option>
+                  <wa-option value="option-2">Option 2</wa-option>
+                </wa-select>
+              </form>
+            `);
+            const select = form.querySelector<WaSelect>('wa-select')!;
+
+            try {
+              window.scrollTo(0, 0);
+              expect(select.reportValidity()).to.be.false;
+              await waitUntil(() => window.scrollY > 0);
+            } finally {
+              window.scrollTo(0, 0);
+            }
+          });
         });
 
         describe('when submitting a form', () => {

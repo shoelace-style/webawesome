@@ -350,7 +350,9 @@ export default class WaSelect extends WebAwesomeFormAssociatedElement {
   }
 
   private handleFocus() {
-    this.displayInput.setSelectionRange(0, 0);
+    // WebKit drops the scroll-into-view that focusing causes when the selection changes in the same turn,
+    // so an invalid <wa-select> below the fold stays out of view after reportValidity().
+    queueMicrotask(() => this.displayInput.setSelectionRange(0, 0));
   }
 
   private handleDocumentFocusIn = (event: KeyboardEvent) => {
