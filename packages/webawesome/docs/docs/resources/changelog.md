@@ -51,6 +51,7 @@ Web Awesome follows <a href="https://semver.org/" class="appearance-plain">Seman
 - Fixed the `<wa-option>` docs, which still said a `value` may not contain spaces [issue:3128]
 - Fixed a bug in `<wa-combobox>` where [[PageUp]] and [[PageDown]] scrolled the page instead of moving through the open listbox
 - Fixed a bug in `<wa-option>` that included `start` and `end` slot content in its label [pr:3134]
+- Fixed a bug in `<wa-slider>` where a swipe that started on the slider on a touch screen changed its value instead of scrolling the page; a touch now starts a drag only once it moves along the slider [issue:3098]
 
 :::
 
